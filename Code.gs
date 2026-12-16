@@ -138,15 +138,70 @@ function sheetText_(value){return /^[=+@\-\t\r]/.test(value)?"'"+value:value;}
 function readSheetText_(value){return typeof value==='string'&&/^'[=+@\-\t\r]/.test(value)?value.slice(1):value;}
 // Advisory burst limit; cache eviction means this is not a quota/WAF guarantee.
 function studentBurst_(student,kind){const cache=CacheService.getScriptCache(),key='student:'+student.id+':'+kind+':'+Math.floor(Date.now()/60000),count=Number(cache.get(key)||0),limit=kind==='write'?30:120;if(count>=limit)throw new Error('Muitas solicitações. Aguarde um minuto e tente novamente.');cache.put(key,String(count+1),90);}
+function historyTimestamp_(value){
+ if(Object.prototype.toString.call(value)==='[object Date]')return value.getTime();
+ const text=String(value??'').trim();
+ let m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(?:às\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/i);
+ let y,mo,d,h,min,sec,ms,zone;
+ if(m){[,d,mo,y,h='0',min='0',sec='0']=m;ms='0';zone='-03:00';}
+ else{
+  m=text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:?\d{2})?)?$/);
+  if(!m)return NaN;
+  [,y,mo,d,h='0',min='0',sec='0',ms='0',zone='-03:00']=m;
+ }
+ const [Y,M,D,H,I,S]=[y,mo,d,h,min,sec].map(Number);
+ if(Y<1900||M<1||M>12||D<1||H>23||I>59||S>59)return NaN;
+ const check=new Date(Date.UTC(Y,M-1,D,H,I,S));
+ if(check.getUTCFullYear()!==Y||check.getUTCMonth()!==M-1||check.getUTCDate()!==D)return NaN;
+ const pad=x=>String(x).padStart(2,'0'),offset=zone==='Z'?'Z':zone.length===5?zone.slice(0,3)+':'+zone.slice(3):zone;
+ return Date.parse(Y+'-'+pad(M)+'-'+pad(D)+'T'+pad(H)+':'+pad(I)+':'+pad(S)+'.'+String(ms).padEnd(3,'0')+offset);
+}
+
+function historyReference_(student,history){
+ const w=student.workout,scope=String(w.trainingScope||''),entries=workoutExercises_(w);
+ const byKey=new Map(),byLabel=new Map(),last=new Map();
+ const label=(block,name)=>JSON.stringify([exerciseIdentityName_(block),exerciseIdentityName_(name)]);
+ for(const entry of entries){
+  const key=entry.item._exerciseKey,l=label(entry.block.name,entry.item.name);
+  if(!byKey.has(key))byKey.set(key,[]);byKey.get(key).push(entry);
+  if(!byLabel.has(l))byLabel.set(l,[]);byLabel.get(l).push(entry);
+ }
+ for(const row of history){
+  if(!student.email||row[7]!==student.email)continue;
+  const raw=String(readSheetText_(row[4]??'')).trim(),time=historyTimestamp_(row[1]);
+  if(!raw||raw==='-'||!Number.isFinite(time))continue;
+  const full=String(row[9]??'').trim(),split=full.lastIndexOf(':');
+  const rowScope=split<0?'':full.slice(0,split),key=split<0?full:full.slice(split+1);
+  if(rowScope&&rowScope!==scope)continue;
+  const rowName=exerciseIdentityName_(readSheetText_(row[3]));
+  if(!rowName)continue;
+  const sameLabel=byLabel.get(label(readSheetText_(row[2]),readSheetText_(row[3])))||[];
+  let entry,source;
+  if(key.startsWith('ex-')){
+   const matches=byKey.get(key)||[];
+   if(!validExerciseKey_(key)||matches.length!==1||exerciseIdentityName_(matches[0].item.name)!==rowName)continue;
+   if(!rowScope&&scope&&student.deliveryId!=='atual')continue;
+   entry=matches[0];source=rowScope===scope?'id':'legado';
+  }else{
+   // Only a unique block/name; never cross explicit scopes.
+   if(!rowScope&&student.deliveryId!=='atual')continue;
+   if(full&&!validExerciseKey_(key))continue;
+   if(sameLabel.length!==1||!exerciseIdentityName_(sameLabel[0].block.name))continue;
+   entry=sameLabel[0];source='legado';
+  }
+  const target=entry.item._exerciseKey;
+  if(!validExerciseKey_(target)||(byKey.get(target)||[]).length!==1)continue;
+  const previous=last.get(target);
+  if(previous&&(previous.time>time||(previous.time===time&&previous.source==='id'&&source!=='id')))continue;
+  last.set(target,{value:raw.slice(0,studentLoadLimit_(entry.item)),time,source});
+ }
+ return last;
+}
+
 function studentWorkout_(student){
  const w=student.workout,result={name:student.name,focus:studentText_(w.focus,2000),startDate:studentText_(w.startDate,30),expiryDate:w.modalidade==='avulso'?'':studentText_(w.expiryDate,30),modalidade:w.modalidade||'mensal',planoAtual:'individual',tipoConsultoria:'Online',studentScope:accessHash_(student.id+(w.trainingScope?':'+w.trainingScope:'')).slice(0,24),deliveryId:student.deliveryId,deliveries:student.deliveries,email:'',pillars:[],blocks:[]};
- const prefix=w.trainingScope?w.trainingScope+':':'',exercises=new Map(workoutExercises_(w).map(entry=>[entry.item._exerciseKey,entry.item])),last=new Map();
- for(const row of rows_('Histórico de Treinos')){
-  if(row[7]!==student.email||typeof row[9]!=='string'||!row[9].startsWith(prefix)||!row[4])continue;
-  const key=row[9].slice(prefix.length),item=exercises.get(key);
-  if(item&&exerciseIdentityName_(item.name)===exerciseIdentityName_(readSheetText_(row[3])))last.set(key,String(readSheetText_(row[4])).slice(0,studentLoadLimit_(item)));
- }
- result.blocks=(w.blocks||[]).slice(0,30).map(b=>{const out={name:studentText_(b.name,200),desc:studentText_(b.desc||b.note,3000),stages:{}};WORKOUT_STAGES_.forEach(stage=>{const items=b.stages?(b.stages[stage]||[]):stage==='forca'?(b.items||[]):[];out.stages[stage]=items.slice(0,80).map(item=>{const ex={};['name','method','sets','reps','rest','postRest','note','link'].forEach(k=>ex[k]=studentText_(k==='postRest'?(item.restEx??item.postRest):item[k],k==='note'?3000:500));if(item.extra)ex.extra=studentText_(item.extra,500);if(item.method==='Drop-set')ex.dropCount=workoutDropCount(item);if(item.method==='Rest-Pause')ex.pauseSeconds=workoutPauseSeconds(item);if(workoutSequence(items,item.sequenceId).length)ex.sequenceId=item.sequenceId;ex.exerciseKey=item._exerciseKey;ex.lastLoad=last.get(ex.exerciseKey)||'';return ex;});});return out;});
+ const last=historyReference_(student,rows_('Histórico de Treinos'));
+ result.blocks=(w.blocks||[]).slice(0,30).map(b=>{const out={name:studentText_(b.name,200),desc:studentText_(b.desc||b.note,3000),stages:{}};WORKOUT_STAGES_.forEach(stage=>{const items=b.stages?(b.stages[stage]||[]):stage==='forca'?(b.items||[]):[];out.stages[stage]=items.slice(0,80).map(item=>{const ex={};['name','method','sets','reps','rest','postRest','note','link'].forEach(k=>ex[k]=studentText_(k==='postRest'?(item.restEx??item.postRest):item[k],k==='note'?3000:500));if(item.extra)ex.extra=studentText_(item.extra,500);if(item.method==='Drop-set')ex.dropCount=workoutDropCount(item);if(item.method==='Rest-Pause')ex.pauseSeconds=workoutPauseSeconds(item);if(workoutSequence(items,item.sequenceId).length)ex.sequenceId=item.sequenceId;ex.exerciseKey=item._exerciseKey;const reference=last.get(ex.exerciseKey);ex.lastLoad=reference?.value||'';ex.lastLoadSource=reference?.source||'';ex.lastLoadDate=reference?new Date(reference.time).toISOString():'';return ex;});});return out;});
  return result;
 }
 function studentExercise_(student,key){
