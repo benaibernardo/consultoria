@@ -1,0 +1,2451 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TESTE · Benai Bernardo | Consultoria</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=Oswald:wght@500;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #001F5B; --accent: #00A8E8; 
+            --bg: #fdfdfd; --surface: #ffffff;
+            --text: #1f2937; --text-muted: #64748b;
+            --border: #e2e8f0; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            
+            --c-drop: #ef4444; --c-rnp: #f59e0b; --c-iso: #06b6d4; 
+            --font-ui: 'Plus Jakarta Sans', sans-serif; 
+            --font-num: 'Outfit', sans-serif;
+            --font-head: 'Oswald', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        [data-theme="dark"] {
+            --primary: #bae6fd; --accent: #38bdf8;
+            --bg: #0f172a; --surface: #1e293b;
+            --text: #f1f5f9; --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: var(--font-ui); }
+        body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: background 0.3s; }
+
+        .container { max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; height: 100%; background: var(--bg); box-shadow: 0 0 20px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
+
+        /* HEADER */
+        .header { background: #001F5B; padding: 20px 20px 35px 20px; flex-shrink: 0; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; box-shadow: 0 10px 30px -10px rgba(0,31,91,0.3); z-index: 100; display: flex; justify-content: space-between; align-items: flex-start; color: white; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; width: 100%; overflow: hidden; max-height: 400px; }
+        .header.minimized { padding: 12px 20px; cursor: pointer; align-items: center; max-height: 80px; }
+        .header.minimized .h-brand, 
+        .header.minimized .h-sub-brand, 
+        .header.minimized .h-sub, 
+        .header.minimized .progress-container, 
+        .header.minimized .h-actions,
+        .header.minimized .header-collapse-btn { display: none !important; }
+        .header.minimized .h-title { font-size: 1.1rem; margin-bottom: 0; text-align: center; width: 100%; }
+        .header.minimized .h-info { padding-right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+        
+        .header-expand-icon { display: none; margin-top: 4px; font-size: 2.2rem; color: #facc15; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); animation: bounce-subtle 2s infinite; }
+        .header.minimized .header-expand-icon { display: block; }
+        
+        .header-collapse-btn { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 2.2rem; color: #facc15; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); cursor: pointer; padding: 5px 20px; animation: bounce-subtle 2s infinite; }
+
+        [data-theme="dark"] .header { background: #1e293b; box-shadow: none; border-bottom: 1px solid var(--border); }
+
+        .h-info { flex: 1; padding-right: 10px; }
+        .h-brand { font-size: 1.2rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 900; font-family: var(--font-num); color: white; line-height: 1; }
+        .h-sub-brand { font-size: 0.65rem; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; font-weight: 700; margin-bottom: 12px; }
+        
+        .h-title { font-size: 1.4rem; font-weight: 800; font-family: var(--font-num); letter-spacing: -0.5px; line-height: 1.1; color: white; margin-bottom:2px; }
+        .h-sub { opacity: 0.8; font-size: 0.8rem; color: #bae6fd; font-weight: 500; margin-bottom: 15px; }
+        [data-theme="dark"] .h-sub { color: #94a3b8; }
+        
+        /* Progress Bar */
+        .progress-container { width: 100%; }
+        .h-dates { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; font-weight: 700; color: white; opacity:0.9; margin-bottom: 5px; }
+        .days-left-badge { background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; }
+        .progress-bar-bg { width: 100%; height: 6px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 1s ease, background 0.5s ease; }
+        .plan-warning { font-size: 0.65rem; color: #fca5a5; margin-top: 5px; font-weight: 600; font-style: italic; display: none; }
+        
+        .h-actions { display: flex; gap: 8px; align-items: flex-start; }
+        .h-btn { width: 36px; height: 36px; border-radius: 10px; border: none; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); text-decoration: none; }
+        .wa-btn { background: #25D366 !important; border-color: #20b858 !important; color: white !important; }
+        
+        /* CONTENT */
+        .content { flex: 1; overflow-y: auto; padding: 20px 20px 100px 20px; scroll-behavior: smooth; }
+        .tab-pane { display: none; animation: fade 0.3s; }
+        .tab-pane.active { display: block; }
+
+        /* BLOCKS */
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; padding: 15px; background: #f8fafc; border-radius: 12px;
+            border: 1px solid transparent; margin-bottom: 5px;
+            transition: 0.2s; gap: 10px;
+        }
+        [data-theme="dark"] .section-header { background: #1e293b; border-color: #334155; }
+        
+        .section-title {
+            color: var(--primary); font-family: var(--font-num); 
+            font-weight: 800; text-transform: uppercase; letter-spacing: 1px; 
+            font-size: 0.9rem; margin: 0; padding-left: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        [data-theme="dark"] .section-title { color: var(--text); }
+        
+        .block-desc { font-size: 0.75rem; color: #64748b; padding-left: 15px; margin-bottom: 5px; font-style: italic; }
+        
+        .block-actions { display: flex; align-items: center; gap: 15px; }
+        
+        .chevron-icon { color: var(--accent); font-size: 1.2rem; transition: transform 0.3s ease; animation: bounce-subtle 2s infinite; }
+        @keyframes bounce-subtle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+        .is-closed .chevron-icon { transform: rotate(-90deg); animation: none; }
+        
+        .block-content-area { transition: max-height 0.4s ease-in-out, opacity 0.4s; max-height: 3000px; opacity: 1; overflow: hidden; padding-top: 5px; }
+        .is-closed .block-content-area { max-height: 0; opacity: 0; padding-top: 0; }
+
+        /* EXERCISE CARD (SYNCED WITH GENERATOR) */
+        .ex-card { 
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px; 
+            padding: 12px; margin-bottom: 10px; position: relative;
+            border-left: 4px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        @keyframes done-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+        .ex-card.done { animation: done-pop 0.3s ease-out; opacity: 0.6; filter: grayscale(100%); border-color: var(--success); }
+        .ex-card.done .ex-title { text-decoration: line-through; color: var(--text-muted); }
+
+        /* Method Colors */
+        .m-Normal { border-left-color: #cbd5e1; }
+        .m-Drop-set { border-left-color: var(--danger); background: #fff5f5; }
+        .m-Rest-Pause { border-left-color: var(--warning); background: #fffbeb; }
+        .m-Isometria { border-left-color: var(--accent); background: #f0f9ff; }
+        .m-Bi-set { border-left-color: #8b5cf6; background: #f5f3ff; }
+        .m-Tri-set { border-left-color: #d946ef; background: #fdf4ff; }
+        .m-Pirâmide { border-left-color: #10b981; background: #ecfdf5; }
+        .m-GVT { border-left-color: #f97316; background: #fff7ed; }
+        .m-FST-7 { border-left-color: #ec4899; background: #fdf2f8; }
+        
+        [data-theme="dark"] .m-Drop-set { background: rgba(239, 68, 68, 0.1); }
+        [data-theme="dark"] .m-Rest-Pause { background: rgba(245, 158, 11, 0.1); }
+        [data-theme="dark"] .m-Isometria { background: rgba(14, 165, 233, 0.1); }
+        [data-theme="dark"] .m-Bi-set { background: rgba(139, 92, 246, 0.1); }
+        [data-theme="dark"] .m-Tri-set { background: rgba(217, 70, 239, 0.1); }
+        [data-theme="dark"] .m-Pirâmide { background: rgba(16, 185, 129, 0.1); }
+        [data-theme="dark"] .m-GVT { background: rgba(249, 115, 22, 0.1); }
+        [data-theme="dark"] .m-FST-7 { background: rgba(236, 72, 153, 0.1); }
+
+        .ex-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .ex-title { font-weight: 800; color: var(--text); font-size: 0.95rem; font-family: var(--font-num); width: 100%; display: flex; align-items: center; gap: 5px; }
+        .ex-video-btn { font-size: 0.7rem; color: white; background: var(--accent); padding: 2px 6px; border-radius: 4px; font-weight: 700; cursor: pointer; text-decoration: none; }
+        
+        .ex-grid-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 10px; }
+        .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; }
+        .stat-val { font-weight: 800; font-family: var(--font-num); font-size: 1rem; color: var(--primary); display: block; text-align: center; }
+        .stat-lbl { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; }
+        [data-theme="dark"] .stat-val { color: var(--text); }
+
+        .stat-box.timer-btn { cursor: pointer; border-color: var(--accent); background: rgba(0, 168, 232, 0.05); }
+        .stat-box.timer-btn .stat-val { color: var(--accent); }
+
+        /* PSE Slider & Load */
+        .ex-footer { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        
+        .load-input-wrap { display: flex; align-items: center; gap: 4px; background: var(--bg); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); }
+        .load-inp { width: 40px; background: transparent; border: none; font-weight: 800; text-align: center; color: var(--text); font-family: var(--font-num); }
+        
+        .pse-wrap { flex: 1; display: flex; align-items: center; gap: 5px; }
+        .pse-range { width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(to right, #4ade80, #facc15, #ef4444); -webkit-appearance: none; appearance: none; cursor: pointer; }
+        .pse-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: white; border: 2px solid var(--text-muted); box-shadow: 0 1px 3px rgba(0,0,0,0.3); margin-top: -5px; }
+        
+        .check-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); border: 2px solid var(--border); color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; transition: 0.2s; }
+        .ex-card.done .check-btn { background: var(--success); border-color: var(--success); color: white; }
+
+        .ex-obs { background: #fffbeb; border: 1px solid #fef08a; padding: 8px; border-radius: 8px; font-size: 0.8rem; color: #854d0e; margin-top: 10px; display: flex; gap: 5px; align-items: flex-start; }
+        [data-theme="dark"] .ex-obs { background: rgba(254, 240, 138, 0.1); border-color: rgba(254, 240, 138, 0.2); color: #fde047; }
+
+        /* PHASE 2: NEW EXERCISE UI & LOCKS */
+        .locked-block { opacity: 0.6; pointer-events: none; filter: grayscale(100%); }
+        .lock-msg { font-size: 0.7rem; color: var(--danger); font-weight: 700; margin-top: 5px; display: none; align-items: center; gap: 5px; }
+        
+        .student-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border); }
+        .s-input-group { display: flex; flex-direction: column; gap: 4px; }
+        .s-input-lbl { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; text-align: center; }
+        .s-input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 5px; text-align: center; font-weight: 800; font-family: var(--font-num); color: var(--primary); width: 100%; font-size: 1rem; transition: 0.2s; }
+        .s-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,168,232,0.1); }
+        [data-theme="dark"] .s-input { color: var(--text); }
+        
+        .pse-container { margin-top: 10px; }
+        .pse-lbl { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 8px; text-align: center; }
+        .pse-range { width: 100%; height: 8px; border-radius: 4px; background: linear-gradient(to right, #4ade80, #facc15, #f97316, #ef4444, #7f1d1d); -webkit-appearance: none; appearance: none; cursor: pointer; }
+        .pse-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: white; border: 3px solid var(--text); box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .pse-emojis { display: flex; justify-content: space-between; font-size: 1.2rem; margin-top: 8px; padding: 0 5px; }
+        
+
+        
+        .btn-finish-workout { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; border-radius: 16px; font-weight: 900; font-size: 1.2rem; margin-top: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 20px rgba(0,168,232,0.3); transition: 0.3s; }
+        .btn-finish-workout:active { transform: scale(0.98); }
+
+        /* PHASE 2.1: REFINEMENTS */
+        .ex-title { font-size: 1.3rem; font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.5px; transition: 0.2s; display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; line-height: 1.2; }
+        .ex-title.has-video { color: var(--text); }
+        .ex-video-btn { font-size: 0.65rem; color: white; background: var(--danger); padding: 4px 8px; border-radius: 6px; font-weight: 800; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 4px; font-family: var(--font-ui); letter-spacing: 0; }
+        .ex-header { cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding-bottom: 5px; }
+        .ex-body { transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; max-height: 2000px; opacity: 1; overflow: hidden; }
+        .ex-card.collapsed .ex-body { max-height: 0; opacity: 0; }
+        
+        .timer-btn { position: relative; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.1s; cursor: default; }
+        .timer-btn:active { transform: scale(0.95); }
+        @keyframes pulse-border { 0% { box-shadow: 0 0 0 0 rgba(0,168,232,0.4); } 70% { box-shadow: 0 0 0 8px rgba(0,168,232,0); } 100% { box-shadow: 0 0 0 0 rgba(0,168,232,0); } }
+        .timer-click-hint { font-size: 0.5rem; text-transform: uppercase; color: var(--accent); font-weight: 900; margin-top: 2px; }
+        
+        .set-row { display: grid; grid-template-columns: 56px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
+        .set-row.no-load { grid-template-columns: 56px 1fr; }
+        .set-lbl { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+        .s-input { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 5px; text-align: center; font-weight: 700; font-family: var(--font-mono); color: var(--primary); width: 100%; font-size: 0.85rem; transition: 0.2s; }
+        .s-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,168,232,0.1); }
+        .s-input:not(:placeholder-shown) { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.4); color: var(--success); font-weight: 800; }
+        .s-input.filled { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.4); color: var(--success); font-weight: 800; }
+        [data-theme="dark"] .s-input { color: var(--text); }
+        
+        .pse-display { text-align: center; font-weight: 800; margin-bottom: 8px; transition: 0.2s; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; }
+        
+        .btn-actions { display: flex; gap: 8px; margin-top: 15px; }
+        .btn-descanso { flex: 1; padding: 12px 8px; border-radius: 12px; background: var(--surface); border: 2px solid var(--accent); color: var(--accent); font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 6px; animation: pulse-border 2s infinite; min-height: 48px; }
+        .btn-descanso:active { transform: scale(0.98); }
+        .btn-feito { flex: 1; padding: 12px 8px; border-radius: 12px; background: var(--success); border: 2px solid var(--success); color: white; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 10px rgba(16,185,129,0.2); min-height: 48px; }
+        .btn-feito:active { transform: scale(0.98); }
+        .ex-card.done .btn-feito { background: var(--surface); border-color: var(--border); color: var(--text-muted); box-shadow: none; }
+        
+        .congrats-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.95); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px; }
+        .congrats-content { animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; align-items: center; }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes fadeInUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .congrats-icon { font-size: 6rem; color: #facc15; margin-bottom: 20px; animation: bounce 2s infinite; }
+        /* FULLSCREEN TIMER */
+        #timer-overlay {
+            position: fixed; inset: 0; background: #0f172a; z-index: 9999; 
+            display: none; flex-direction: column; align-items: center; justify-content: center; 
+            color: white; padding: 20px;
+        }
+        .timer-circle {
+            width: 250px; height: 250px; border-radius: 50%; 
+            border: 8px solid rgba(255,255,255,0.1); 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            margin-bottom: 40px; position: relative;
+        }
+        .timer-progress {
+            position: absolute; inset: -8px; border-radius: 50%;
+            border: 8px solid var(--accent); border-right-color: transparent; border-bottom-color: transparent;
+            transform: rotate(45deg); transition: transform 1s linear;
+        }
+        .time-display { font-size: 5rem; font-weight: 900; font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1; }
+        .time-label { font-size: 1rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-top: 5px; font-weight: 700; }
+        
+        .timer-controls { display: flex; gap: 20px; }
+        .t-btn { width: 60px; height: 60px; border-radius: 20px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.1s; }
+        .t-btn:active { transform: scale(0.9); background: white; color: #0f172a; }
+        
+        .btn-close-timer { position: absolute; bottom: 40px; padding: 15px 40px; background: #ef4444; color: white; border-radius: 30px; font-weight: 800; border: none; cursor: pointer; }
+
+        /* NAV */
+        .nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 95%; max-width: 420px; height: 65px; background: var(--surface); border-radius: 35px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); display: flex; justify-content: space-around; align-items: center; z-index: 90; border: 1px solid rgba(0,0,0,0.05); padding: 0 5px; }
+        [data-theme="dark"] .nav { border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #cbd5e1; font-size: 0.55rem; font-weight: 800; cursor: pointer; transition: 0.2s; position: relative; text-transform: uppercase; }
+        .nav-btn.active { transform: translateY(-3px); }
+        [data-theme="dark"] .nav-btn.active { color: var(--accent); }
+        .nav-btn.active::after { content: ''; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; position: absolute; bottom: -6px; }
+        .nav-btn i { font-size: 1.5rem; }
+
+        @keyframes fade { from{opacity:0} to{opacity:1} }
+    </style>
+</head>
+<body>
+
+<!-- CONGRATS OVERLAY -->
+<div id="congrats-overlay" class="congrats-overlay">
+    <div class="congrats-content">
+        <i class="fa-solid fa-trophy congrats-icon"></i>
+        <h2 style="font-family:var(--font-head); font-weight:700; font-size:3rem; margin-bottom:10px; letter-spacing: 1px;">TREINO CONCLUÍDO!</h2>
+        <p style="font-size:1.1rem; color:#cbd5e1; font-weight:600;">Excelente trabalho. O descanso agora é fundamental para o seu resultado.</p>
+    </div>
+
+    <div id="feedback-treino-form" style="display:none; width:100%; max-width:380px; margin-top:24px; animation: fadeInUp 0.4s ease;">
+        <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:20px;">
+            <p style="font-size:0.85rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                <i class="fa-regular fa-comment-dots" style="color:var(--accent); margin-right:6px;"></i>Como foi o treino hoje?
+            </p>
+            <textarea id="feedback-treino-text" placeholder="Alguma dor, dificuldade ou observação? (opcional)" style="width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:white; font-size:0.88rem; resize:none; height:80px; outline:none; font-family:inherit; line-height:1.5; box-sizing:border-box;"></textarea>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+                <button onclick="skipPostWorkoutFeedback()" style="flex:1; padding:11px; background:transparent; border:1px solid rgba(255,255,255,0.2); border-radius:10px; color:#94a3b8; font-size:0.85rem; font-weight:700; cursor:pointer;">
+                    Pular
+                </button>
+                <button id="btn-send-feedback-treino" onclick="sendPostWorkoutFeedback()" style="flex:2; padding:11px; background:var(--accent); border:none; border-radius:10px; color:white; font-size:0.85rem; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(0,168,232,0.35); display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Feedback
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FINISH MODAL -->
+<div id="finish-modal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.8); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px);">
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 25px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(0,168,232,0.1); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 15px;">
+            <i class="fa-solid fa-flag-checkered"></i>
+        </div>
+        <h3 id="finish-modal-title" style="font-family: var(--font-head); font-weight: 800; font-size: 1.3rem; color: var(--primary); margin-bottom: 10px;">Finalizar Treino?</h3>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 25px; line-height: 1.4;">Tem certeza que deseja finalizar este treino? O histórico será salvo.</p>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="closeFinishModal()" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; font-size: 0.95rem; cursor: pointer;">Cancelar</button>
+            <button onclick="confirmFinishWorkout()" style="flex: 1; padding: 12px; border-radius: 8px; border: none; background: var(--accent); color: white; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,168,232,0.3);">Sim, Finalizar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TIMER OVERLAY -->
+<div id="timer-overlay">
+    <div class="timer-circle">
+        <div class="timer-progress" id="t-prog"></div>
+        <div class="time-display" id="t-disp">00:00</div>
+        <div class="time-label">Descanso</div>
+    </div>
+    <div class="timer-controls">
+        <button class="t-btn" onclick="addTime(-10)">-10</button>
+        <button class="t-btn" onclick="addTime(10)">+10</button>
+    </div>
+    <div id="timer-forced-msg" style="display:none; margin-top:20px; font-size:0.85rem; color:var(--accent); font-weight:700; text-align:center;">Descanso obrigatório.<br>Prepare-se para a próxima série!</div>
+</div>
+
+<div id="welcome-overlay" style="display:none; position:fixed; inset:0; background:var(--primary); z-index:9999; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px;" onclick="dismissWelcome()">
+    <div style="font-size:0.65rem; font-weight:800; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:3px; margin-bottom:30px;">Benai Bernardo · Consultoria</div>
+    <div id="welcome-name" style="font-family:var(--font-num); font-size:2rem; font-weight:900; color:white; line-height:1.2; margin-bottom:12px;">Olá!</div>
+    <div style="width:40px; height:3px; background:var(--accent); border-radius:2px; margin:0 auto 20px;"></div>
+    <div id="welcome-focus" style="font-size:0.9rem; color:rgba(255,255,255,0.6); margin-bottom:50px;"></div>
+    <div style="font-size:0.7rem; color:rgba(255,255,255,0.3); text-transform:uppercase; letter-spacing:1px;">Toque para continuar</div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <div class="h-info">
+            <div class="h-brand">BENAI BERNARDO</div>
+            <div class="h-sub-brand">Consultoria de Treinamento</div>
+            <div class="h-title" id="sName">Olá!</div>
+            <i class="fa-solid fa-chevron-down header-expand-icon"></i>
+            <div class="h-sub" id="sFocus">Carregando...</div>
+            <div class="h-sub" id="sCheckup" style="display:none; margin-top: 6px; font-weight: 500; color: #e2e8f0; font-size: 0.85rem; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-calendar-check" style="color: #facc15; font-size: 1.1rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));"></i> 
+                <span>Check-up: <span id="val-checkup" style="font-weight: 800; color: #ffffff;"></span></span>
+            </div>
+            
+
+        </div>
+        <div class="h-actions">
+            <a href="https://wa.me/5541997222664" target="_blank" class="h-btn wa-btn"><i class="fa-brands fa-whatsapp"></i></a>
+            <button class="h-btn" onclick="toggleVoice()" id="voice-btn"><i class="fa-solid fa-volume-high"></i></button>
+            <button class="h-btn" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+        </div>
+        <div class="header-collapse-btn" onclick="collapseHeader(event)">
+            <i class="fa-solid fa-chevron-up"></i>
+        </div>
+    </div>
+
+    <!-- TAB 1: TREINO -->
+    <div id="tab-1" class="tab-pane active content"><div style="margin:8px 0 12px;padding:9px 10px;border:1px dashed var(--warning);border-radius:9px;font-size:.72rem;color:var(--text);font-weight:700">AMBIENTE FICTÍCIO · Nenhum dado ou pagamento real. <button type="button" onclick="toggleTestFailure()" id="test-fail" style="padding:5px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px">Simular falha ao salvar</button></div>
+
+        <!-- BANNER RENOVAÇÃO — aparece 5 dias antes do vencimento -->
+        <div id="banner-renovar" style="display:none; background:var(--surface); border:1px solid #f59e0b; border-radius:12px; padding:12px 15px; margin-bottom:15px; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <i class="fa-solid fa-rotate" style="color:#f59e0b; font-size:1.2rem;"></i>
+                <span id="banner-renovar-texto" style="font-weight:700; color:var(--primary); font-size:0.95rem; white-space:nowrap;"></span>
+            </div>
+            <button onclick="go(4)" style="background:transparent; border:1px solid #f59e0b; color:#f59e0b; padding:5px 12px; border-radius:6px; font-weight:700; font-size:0.8rem; cursor:pointer; transition:0.2s; white-space:nowrap;">
+                Renovar
+            </button>
+        </div>
+
+        <div id="expired-lock" style="display:none; text-align:center; padding:40px; background:var(--surface); border-radius:20px; border:1px solid var(--border); margin-bottom:20px;">
+            <i class="fa-solid fa-rocket" style="font-size:3rem; color:var(--accent); margin-bottom:15px;"></i>
+            <h3 style="color:var(--primary); font-weight:900; text-transform:uppercase; font-size:1.4rem; margin-bottom:10px;">Seu ciclo atual foi concluído! 🚀</h3>
+            <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:20px;">Parabéns pela dedicação até aqui. Para continuarmos evoluindo e acessar seus próximos treinos, renove seu plano.</p>
+            <button onclick="go(4)" style="width:100%; padding:15px; background:var(--accent); color:white; border:none; border-radius:12px; font-weight:800; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;">
+                <i class="fa-solid fa-star"></i> RENOVAR PLANO
+            </button>
+        </div>
+        <div id="wList">
+            <div style="text-align:center; padding:50px; color:var(--text-muted);">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size:2rem; color:var(--accent);"></i>
+                <div style="margin-top:10px;">Buscando seu treino...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: MÉTODO -->
+    <div id="tab-2" class="tab-pane content">
+        <div style="padding:12px 15px; border:1px solid var(--border); border-radius:12px; background:var(--surface); display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+            <i class="fa-solid fa-gem" style="font-size:1.2rem; color:var(--accent); filter: drop-shadow(0 2px 4px rgba(0,168,232,0.3)); flex-shrink:0;"></i>
+            <div>
+                <div style="font-weight:900; color:var(--primary); font-size:0.95rem; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">Pilares de Treinamento</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:1px;">A base da metodologia para resultados reais</div>
+            </div>
+        </div>
+        <div style="padding:0 2px;">
+            <div id="pillars-container" style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- JS Populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: HISTÓRICO (NOVO) -->
+    <div id="tab-3" class="tab-pane content"><div style="margin:8px 0 12px;padding:9px 10px;border:1px dashed var(--warning);border-radius:9px;font-size:.72rem;color:var(--text);font-weight:700">AMBIENTE FICTÍCIO · Nenhum dado ou pagamento real.</div>
+        <div style="padding:12px 15px; border:1px solid var(--border); border-radius:12px; background:var(--surface); display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+            <i class="fa-solid fa-calendar-check" style="font-size:1.2rem; color:var(--accent); flex-shrink:0;"></i>
+            <div>
+                <div style="font-weight:900; color:var(--primary); font-size:0.95rem; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">Histórico de Treinos</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:1px;">Dias treinados e evolução das suas cargas</div>
+            </div>
+        </div>
+        <div id="history-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- JS Populated -->
+        </div>
+    </div>
+
+    <!-- TAB 4: PLANO / RENOVAÇÃO (NOVO) -->
+    <div id="tab-4" class="tab-pane content"><div style="margin:8px 0 12px;padding:9px 10px;border:1px dashed var(--warning);border-radius:9px;font-size:.72rem;color:var(--text);font-weight:700">AMBIENTE FICTÍCIO · Nenhum dado ou pagamento real.</div>
+
+        <!-- Card status plano atual -->
+        <div style="background:var(--primary); border-radius:14px; padding:18px; margin-bottom:15px; color:white;">
+            <div style="font-size:0.6rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,0.5); margin-bottom:10px;">Plano Atual</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div>
+                    <div style="font-size:1.1rem; font-weight:900;" id="plan-status-type">—</div>
+                    <div style="font-size:0.75rem; color:rgba(255,255,255,0.6); margin-top:2px;" id="plan-status-days"></div>
+                </div>
+                <span id="val-days-left" class="days-left-badge" style="background:rgba(255,255,255,0.15);">-- dias</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:rgba(255,255,255,0.5); margin-bottom:4px;">
+                <span id="val-start">--/--</span>
+                <span id="val-end">--/--</span>
+            </div>
+            <div style="height:5px; background:rgba(255,255,255,0.15); border-radius:3px; overflow:hidden;">
+                <div id="plan-progress-mini" style="height:100%; width:0%; border-radius:3px; transition:width 1s ease, background 0.5s ease;"></div>
+            </div>
+        </div>
+
+        <div style="padding:12px 15px; border:1px solid var(--border); border-radius:12px; background:var(--surface); display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+            <i class="fa-solid fa-rotate" style="font-size:1.2rem; color:var(--accent); flex-shrink:0;"></i>
+            <div>
+                <div style="font-weight:900; color:var(--primary); font-size:0.95rem; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">Renovar Plano</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:1px;">Garanta a continuidade dos seus resultados</div>
+            </div>
+        </div>
+
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- Plano Individual -->
+                <div id="plan-individual" style="border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: left; background: var(--bg);">
+                    <div style="font-weight: 800; color: var(--primary); font-size: 0.9rem; margin-bottom: 12px; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-user" style="color:var(--accent); font-size:0.85rem;"></i> Plano Individual
+                    </div>
+
+                    <!-- Cards lado a lado — sempre abertos -->
+                    <div style="display:flex; gap:10px;">
+
+                        <!-- MENSAL -->
+                        <div style="flex:1; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:12px 10px;">
+                            <div style="font-weight:700; font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;">Mensal</div>
+                            <div style="font-size:1.2rem; font-weight:900; color:var(--primary); line-height:1.1; margin-bottom:10px;">R$ 150</div>
+                            <div style="display:flex; flex-direction:column; gap:7px;">
+                                <button onclick="openPayment('PIX mensal individual')" style="width:100%; padding:9px 6px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 2px 8px rgba(22,163,74,0.3); transition:0.2s;">
+                                    <i class="fa-brands fa-pix" style="font-size:0.85rem;"></i> PIX
+                                </button>
+                                <button onclick="openPayment('Cartão mensal individual · Asaas')" style="width:100%;min-height:44px;padding:8px 5px;background:rgba(0,168,232,0.06);color:var(--text);border:1px solid var(--border);border-radius:8px;font-weight:750;font-size:0.73rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;">
+                                    <i class="fa-solid fa-credit-card" style="font-size:0.85rem;"></i> Cartão de crédito
+                                </button><div style="font-size:0.65rem;text-align:center;color:var(--text-muted)">Pagamento via Asaas</div>
+                            </div>
+                        </div>
+
+                        <!-- TRIMESTRAL -->
+                        <div style="flex:1; border:2px solid var(--accent); border-radius:10px; background:rgba(0,168,232,0.03); position:relative; padding:12px 10px; padding-top:15px;">
+                            <div style="position:absolute; top:0; left:0; right:0; height:3px; background:var(--accent); border-radius:10px 10px 0 0;"></div>
+                            <div style="font-weight:700; font-size:0.72rem; color:var(--accent); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;">Trimestral ✦</div>
+                            <div style="font-size:1.2rem; font-weight:900; color:var(--primary); line-height:1.1;">R$ 417</div>
+                            <div style="font-size:0.62rem; color:var(--accent); font-weight:700; margin-top:2px; margin-bottom:10px;">3x R$ 139/mês</div>
+                            <div style="display:flex; flex-direction:column; gap:7px;">
+                                <button onclick="openPayment('PIX trimestral individual')" style="width:100%; padding:9px 6px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 2px 8px rgba(22,163,74,0.3); transition:0.2s;">
+                                    <i class="fa-brands fa-pix" style="font-size:0.85rem;"></i> PIX
+                                </button>
+                                <button onclick="openPayment('Cartão trimestral individual · Asaas')" style="width:100%;min-height:44px;padding:8px 5px;background:rgba(0,168,232,0.06);color:var(--text);border:1px solid var(--border);border-radius:8px;font-weight:750;font-size:0.73rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;">
+                                    <i class="fa-solid fa-credit-card" style="font-size:0.85rem;"></i> Cartão de crédito
+                                </button><div style="font-size:0.65rem;text-align:center;color:var(--text-muted)">Pagamento via Asaas</div>
+                            </div>
+                        </div>
+
+                    </div><!-- /cards lado a lado -->
+                </div>
+
+                <!-- Plano Casal -->
+                <div id="plan-casal" style="display: none; border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: left; background: var(--bg);">
+                    <div style="font-weight: 800; color: var(--primary); font-size: 1.1rem; margin-bottom: 5px;">Plano Casal</div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button onclick="openPayment('Cartão mensal casal · Asaas')" style="flex: 1; padding: 10px; background: var(--surface); color: var(--text); border: 1px solid rgba(0,168,232,0.3); border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s; box-shadow: 0 0 10px rgba(0,168,232,0.1);">
+                            Mensal<br><span style="color: var(--accent); font-size: 1rem;">R$ 280</span>
+                        </button>
+                        <button onclick="openPayment('Cartão trimestral casal · Asaas')" style="flex: 1; padding: 10px; background: rgba(0,168,232,0.05); color: var(--text); border: 1px solid rgba(0,168,232,0.6); border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s; box-shadow: 0 0 15px rgba(0,168,232,0.2);">
+                            Trimestral<br><span style="color: var(--accent); font-size: 1rem;">R$ 780</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aula Presencial -->
+                <div style="border: 1px solid var(--accent); border-radius: 12px; padding: 20px 15px; text-align: center; background: var(--surface); margin-top: 10px; position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(0,168,232,0.1);">
+                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent);"></div>
+                    
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(0,168,232,0.1); color: var(--accent); font-size: 1.5rem; margin-bottom: 15px;">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    
+                    <div style="font-weight: 900; color: var(--primary); font-size: 1.3rem; margin-bottom: 5px;">Aula Presencial</div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <span style="font-size: 0.7rem; font-weight: 700; color: var(--accent); background: rgba(0,168,232,0.1); padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Exclusivo para alunos</span>
+                    </div>
+                    
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; max-width: 90%; margin-left: auto; margin-right: auto;">Sessão dedicada ao refinamento da técnica, correção de postura, ajustes biomecânicos e aprimoramento da consciência corporal. Focada em otimizar a execução dos movimentos e potencializar os resultados do seu treino.</p>
+                    
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 15px; margin-bottom: 20px; padding: 15px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border);">
+                        <div style="font-weight: 900; font-size: 1.5rem; color: var(--primary);">R$ 100 <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">/ sessão</span></div>
+                        <a href="https://wa.me/5541997222664?text=Ol%C3%A1%20Benai%2C%20sou%20aluno%20da%20consultoria%20e%20gostaria%20de%20agendar%20uma%20Aula%20Presencial." target="_blank" style="background: #25D366; color: white; padding: 12px 25px; border-radius: 8px; font-weight: 800; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; width: 100%; justify-content: center; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3); transition: 0.2s;"><i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> Agendar Sessão</a>
+                    </div>
+                    
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-align: left; background: var(--bg); padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--border); display: flex; gap: 8px; align-items: flex-start;">
+                        <i class="fa-solid fa-circle-info" style="color: var(--accent); margin-top: 2px;"></i> 
+                        <span><strong>Nota de Deslocamento:</strong> Para distâncias superiores a 5 km, há uma taxa adicional de R$ 25.</span>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <!-- TAB 5: FEEDBACK -->
+    <div id="tab-5" class="tab-pane content">
+        <div style="padding:12px 15px; border:1px solid var(--border); border-radius:12px; background:var(--surface); display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;">
+            <i class="fa-solid fa-comment-dots" style="font-size:1.2rem; color:var(--primary); flex-shrink:0;"></i>
+            <div>
+                <div style="font-weight:900; color:var(--primary); font-size:0.95rem; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">Avalie a Consultoria</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:1px;">Seu feedback nos ajuda a inspirar outras pessoas</div>
+            </div>
+        </div>
+        <div style="padding:15px; border:1px solid var(--border); border-radius:12px; background:var(--surface); margin-bottom: 20px;">
+            <!-- FORMULÁRIO -->
+            <div style="text-align: left;">
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; display: block;">Sua Foto (Opcional)</label>
+                <input type="file" id="fb-photo" accept="image/*" onchange="previewFeedbackPhoto(event)" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); margin-bottom: 15px; font-size: 0.85rem; color: var(--text);">
+
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; display: block;">Sua Nota</label>
+                <div id="fb-stars" style="display: flex; gap: 10px; justify-content: center; margin-bottom: 15px; font-size: 2rem; color: var(--border); cursor: pointer;">
+                    <i class="fa-solid fa-star" onclick="setFeedbackRating(1)"></i>
+                    <i class="fa-solid fa-star" onclick="setFeedbackRating(2)"></i>
+                    <i class="fa-solid fa-star" onclick="setFeedbackRating(3)"></i>
+                    <i class="fa-solid fa-star" onclick="setFeedbackRating(4)"></i>
+                    <i class="fa-solid fa-star" onclick="setFeedbackRating(5)"></i>
+                </div>
+                <input type="hidden" id="fb-rating" value="0">
+
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; display: block;">Seu Depoimento</label>
+                <textarea id="fb-text" rows="4" placeholder="O que você diria para alguém que está pensando em começar a consultoria comigo?" oninput="updateFeedbackPreview()" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 0.95rem; resize: none; margin-bottom: 20px;"></textarea>
+            </div>
+        </div>
+
+        <!-- PREVIEW DO CARD -->
+        <div style="margin-bottom: 20px;">
+            <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; display: block; text-align: center;">Preview do seu Depoimento</label>
+            
+            <div id="fb-card-preview" style="background: white; border: 3px solid #00A8E8; border-radius: 16px; padding: 25px; box-shadow: 0 10px 25px rgba(0,168,232,0.15); position: relative; overflow: hidden; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif;">
+                <!-- Aspas decorativas -->
+                <i class="fa-solid fa-quote-left" style="position: absolute; top: 15px; left: 15px; font-size: 3rem; color: rgba(0,168,232,0.1);"></i>
+                
+                <div style="display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2;">
+                    <!-- Foto -->
+                    <div id="fb-preview-img-container" style="width: 70px; height: 70px; border-radius: 50%; background: #f1f5f9; border: 2px solid #00A8E8; margin-bottom: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-user" style="font-size: 2rem; color: #cbd5e1;" id="fb-preview-img-icon"></i>
+                        <img id="fb-preview-img" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                    </div>
+                    
+                    <!-- Estrelas -->
+                    <div id="fb-preview-stars" style="color: #f59e0b; font-size: 1.1rem; margin-bottom: 15px; letter-spacing: 2px;">
+                        <i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i>
+                    </div>
+                    
+                    <!-- Texto -->
+                    <div id="fb-preview-text" style="font-size: 1.05rem; line-height: 1.5; text-align: center; font-style: italic; color: #374151; margin-bottom: 20px; min-height: 40px;">
+                        "Seu depoimento aparecerá aqui..."
+                    </div>
+                    
+                    <!-- Nome -->
+                    <div style="text-align: center;">
+                        <div id="fb-preview-name" style="font-weight: 800; font-size: 1.1rem; color: #001F5B; text-transform: uppercase; letter-spacing: 0.5px;">Nome do Aluno</div>
+                        <div style="font-size: 0.75rem; color: #64748b; font-weight: 600; text-transform: uppercase; margin-top: 2px;">Aluno(a) Benai Consultoria</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-send-feedback" onclick="sendFeedback()" style="width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 12px; font-weight: 800; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 15px rgba(0,168,232,0.3); transition: 0.3s;">
+            <i class="fa-solid fa-paper-plane"></i> ENVIAR DEPOIMENTO
+        </button>
+        <div style="height: 30px;"></div>
+    </div>
+</div>
+
+<div class="nav">
+    <div class="nav-btn active" onclick="go(1)" style="color: #3b82f6;"><i class="fa-solid fa-dumbbell"></i></div>
+    <div class="nav-btn" onclick="go(2)" style="color: #8b5cf6;"><i class="fa-solid fa-brain"></i></div>
+    <div class="nav-btn" onclick="go(3)" style="color: #10b981;"><i class="fa-solid fa-calendar-check"></i></div>
+    <div class="nav-btn" id="nav-renovar" onclick="go(4)" style="color: #f59e0b; display: flex;"><i class="fa-solid fa-star"></i></div>
+    <div class="nav-btn" onclick="go(5)" style="color: #ec4899;"><i class="fa-solid fa-comment-dots"></i></div>
+</div>
+
+<script>
+
+    // Somente teste: os dados são mantidos em memória, não no armazenamento real.
+    const testStorage=Object.create(null);
+    Object.defineProperties(testStorage,{
+      getItem:{value(k){return Object.prototype.hasOwnProperty.call(this,k)?this[k]:null}},
+      setItem:{value(k,v){this[k]=String(v)}},
+      removeItem:{value(k){delete this[k]}}
+    });
+    let testFailure=false,sessionSerial=1,priorRows=[];
+    const setStates=new Map(),pendingSaves=new Set();
+    const norm=x=>String(x??'').trim().toLocaleLowerCase('pt-BR');
+    const fixture={
+      name:'Aluna fictícia · TESTE',email:'demo@example.invalid',focus:'Treino de validação',planoAtual:'individual',startDate:'2026-12-01',expiryDate:'2026-12-31',
+      blocks:[{name:'Treino A · Teste',collapsed:false,stages:{mobilidade:[],ativacao:[],forca:[
+        {id:'remada',name:'Remada baixa',sets:2,reps:'12',rest:60,method:'Normal'},
+        {id:'agachamento',name:'Agachamento',sets:3,reps:'10',rest:45,method:'Normal'},
+        {id:'supino',name:'Supino',sets:1,reps:'12',rest:30,method:'Normal'},
+        {id:'prancha',name:'Prancha',sets:2,reps:'30 s',rest:0,method:'Calistenia'},
+        {id:'ponte',name:'Ponte de glúteos',sets:4,reps:'12',rest:30,method:'Normal'}],desaceleracao:[]}}]
+    };
+    function fixtureRow(id,name,when,loads,email=fixture.email){
+      return {'Nome do Aluno':email===fixture.email?fixture.name:'Outra aluna fictícia',Email:email,'Data/Hora':when,Treino:'Treino A · Teste','Exercício':name,Exercicio_ID:id,'Carga/Reps':loads,RPE:'5 - Moderado',Registro_ID:'old-'+id+'-'+when};
+    }
+    const mockRows=[
+      fixtureRow('remada','Remada baixa','2026-12-10T13:00:00Z','Série 1, 15 kg / 12 | Série 2, 17 kg / 10'),
+      fixtureRow('agachamento','Agachamento','2026-12-11T13:00:00Z','Série 1, 20 kg / 10 | Série 2, 22 kg / 10 | Série 3, 24 kg / 10'),
+      fixtureRow('remada','Remada baixa','2026-12-12T13:00:00Z',''),
+      fixtureRow('remada','Remada baixa','2026-12-15T13:00:00Z','Série 1, 999 kg / 1','other@example.invalid')
+    ];
+    function toggleTestFailure(){testFailure=!testFailure;document.getElementById('test-fail').textContent=testFailure?'Restaurar gravação fictícia':'Simular falha ao salvar';}
+    async function testFetch(url,options={}){
+      const target=new URL(url);
+      if(target.searchParams.get('tipo')==='historico')return {ok:true,json:async()=>mockRows.filter(r=>r.Email===target.searchParams.get('email')).map(r=>({...r}))};
+      if(target.searchParams.get('tipo')==='notificacoes')return {ok:true,json:async()=>[]};
+      if(options.method==='POST'){
+        const p=JSON.parse(options.body);
+        if(p.tipo==='historico'){
+          if(testFailure)return {ok:false,json:async()=>({ok:false,mensagem:'Falha fictícia'})};
+          const key='test-'+sessionSerial+'-'+p.exercicioId;
+          const row=fixtureRow(p.exercicioId,p.exercicio,new Date().toISOString(),p.cargaReps);
+          Object.assign(row,{Registro_ID:key,Treino:p.nomeTreino,RPE:p.rpe,Notas:p.notas});
+          const idx=mockRows.findIndex(r=>r.Registro_ID===key);
+          if(idx<0)mockRows.push(row);else mockRows[idx]=row;
+          return {ok:true,json:async()=>({ok:true,status:'sucesso'})};
+        }
+        return {ok:false,json:async()=>({ok:false,mensagem:'Ação desativada no teste'})};
+      }
+      throw Error('Acesso externo bloqueado');
+    }
+    function parsePriorSets(value){
+      const sets={};
+      String(value??'').split('|').forEach(part=>{
+        const m=part.trim().match(/^S(?:érie\s*|\s*)(\d+)\s*[,:\-]\s*(.+)$/i);
+        if(m&&m[2].trim())sets[Number(m[1])]=m[2].trim();
+      });
+      return sets;
+    }
+    function previousSets(rows,item,email,uniqueName){
+      const id=String(item.id??item.exerciseId??'');
+      const candidates=rows.filter(r=>{
+        if(norm(r.Email)!==norm(email))return false;
+        if(id&&r.Exercicio_ID)return String(r.Exercicio_ID)===id;
+        return uniqueName&&norm(r['Exercício'])===norm(item.name);
+      }).map(r=>({time:Date.parse(r['Data/Hora']),sets:parsePriorSets(r['Carga/Reps'])}))
+        .filter(r=>Number.isFinite(r.time)&&Object.keys(r.sets).length)
+        .sort((a,b)=>b.time-a.time);
+      return candidates[0]?.sets||{};
+    }
+    function exerciseItem(uid){const [b,stage,i]=uid.split('-');const block=currentData.blocks[Number(b)];return block.stages?.[stage]?.[Number(i)]||block.items?.[Number(i)];}
+    function allItems(){return (currentData.blocks||[]).flatMap(b=>b.stages?Object.values(b.stages).filter(Array.isArray).flat():b.items||[]);}
+    async function refreshPriorLoads(){
+      try{
+        const res=await testFetch('https://teste.invalid/mock?tipo=historico&email='+encodeURIComponent(currentData.email));
+        priorRows=await res.json();
+        const items=allItems();
+        document.querySelectorAll('.ex-card').forEach(card=>{
+          const item=exerciseItem(card.id.replace('card-',''));
+          const unique=items.filter(x=>norm(x.name)===norm(item.name)).length===1;
+          const prior=previousSets(priorRows,item,currentData.email,unique);
+          card.querySelectorAll('.test-prior').forEach(el=>{const v=prior[Number(el.dataset.set)];el.textContent=v?'Anterior: '+v:'Anterior: sem registro';});
+        });
+      }catch(e){document.querySelectorAll('.test-prior').forEach(el=>el.textContent='Histórico indisponível');}
+    }
+    function stateFor(uid){
+      if(!setStates.has(uid))setStates.set(uid,Array(Math.max(1,parseInt(exerciseItem(uid).sets)||1)).fill(false));
+      return setStates.get(uid);
+    }
+    function completeSeries(state,index,rest){
+      if(index<0||index>=state.length||state[index]||(index>0&&!state[index-1]))return 0;
+      state[index]=true;
+      return index<state.length-1?Math.max(0,Number(rest)||0):0;
+    }
+    function updateSetUI(uid){
+      const state=stateFor(uid),card=document.getElementById('card-'+uid);
+      if(!card)return;
+      const locked=card.classList.contains('done')||pendingSaves.has(uid);
+      state.forEach((done,index)=>{
+        const button=document.getElementById('series-btn-'+uid+'-'+(index+1)),input=document.getElementById('carga-reps-'+uid+'-'+(index+1));
+        if(!button||!input)return;
+        button.textContent=done?'✓ Feita':'Concluir';
+        button.setAttribute('aria-pressed',String(done));
+        button.disabled=locked||(!done&&index>0&&!state[index-1]);
+        button.style.color=done?'var(--success)':'var(--text)';
+        button.style.borderColor=done?'var(--success)':'var(--border)';
+        input.disabled=locked;
+      });
+      const finish=card.querySelector('.btn-feito');
+      if(finish)finish.disabled=locked||!state.every(Boolean);
+    }
+    function toggleSeries(uid,s,restTime){
+      const card=document.getElementById('card-'+uid);
+      if(!card||card.classList.contains('done')||pendingSaves.has(uid))return;
+      const state=stateFor(uid),index=s-1;
+      if(state[index]){for(let i=index;i<state.length;i++)state[i]=false;closeTimer();}
+      else{const seconds=completeSeries(state,index,restTime);if(seconds>0)openTimer(seconds,true,'Prepare-se para a próxima série.');}
+      updateSetUI(uid);
+    }
+    document.addEventListener('click',e=>{const link=e.target.closest?.('a[href]');if(link){e.preventDefault();e.stopImmediatePropagation();alert('Link externo desativado neste teste.');}},true);
+
+    let currentData = null;
+    let timerInterval = null;
+    let timeLeft = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadWorkout();
+    });
+
+    function showWelcome(name, focus) {
+        const todayKey = 'welcomed_' + new Date().toDateString();
+        if (testStorage.getItem(todayKey)) return;
+        testStorage.setItem(todayKey, '1');
+        const ov = document.getElementById('welcome-overlay');
+        const nameEl = document.getElementById('welcome-name');
+        const focusEl = document.getElementById('welcome-focus');
+        if (!ov) return;
+        if (nameEl) nameEl.innerText = 'Olá, ' + name.split(' ')[0] + '!';
+        if (focusEl) focusEl.innerText = focus || 'Seu treino está pronto.';
+        ov.style.display = 'flex';
+        setTimeout(() => dismissWelcome(), 3000);
+    }
+
+    function dismissWelcome() {
+        const ov = document.getElementById('welcome-overlay');
+        if (!ov) return;
+        ov.style.opacity = '0';
+        ov.style.transition = 'opacity 0.6s ease';
+        setTimeout(() => { ov.style.display = 'none'; }, 600);
+    }
+
+    async function loadWorkout() {
+        currentData=JSON.parse(JSON.stringify(fixture));
+        render(currentData);
+    }
+
+    function render(data) {
+        const fullName = data.name || 'Aluno';
+        document.getElementById('sName').innerText = 'Olá, ' + fullName + '!';
+        document.getElementById('sFocus').innerText = data.focus || '';
+
+        // Splash de boas-vindas (uma vez por dia)
+        showWelcome(fullName, data.focus);
+        
+        const checkupEl = document.getElementById('sCheckup');
+        if (data.checkUpDay && data.checkUpTime) {
+            const dayMap = {
+                'Dom': 'Domingo',
+                'Seg': 'Segunda-feira',
+                'Ter': 'Terça-feira',
+                'Qua': 'Quarta-feira',
+                'Qui': 'Quinta-feira',
+                'Sex': 'Sexta-feira',
+                'Sáb': 'Sábado'
+            };
+            const fullDay = dayMap[data.checkUpDay] || data.checkUpDay;
+            document.getElementById('val-checkup').innerText = `${fullDay} às ${data.checkUpTime}`;
+            checkupEl.style.display = 'flex';
+        } else {
+            checkupEl.style.display = 'none';
+        }
+        
+        // Dates & Progress — alimenta card da aba Plano
+        const fmt = d => d ? d.split('-').reverse().slice(0,2).join('/') : '--';
+        const startEl = document.getElementById('val-start');
+        const endEl = document.getElementById('val-end');
+        if (startEl) startEl.innerText = fmt(data.startDate);
+        if (endEl) endEl.innerText = fmt(data.expiryDate);
+        const planValidUntil = document.getElementById('plan-valid-until');
+        if (planValidUntil) planValidUntil.innerText = data.expiryDate ? data.expiryDate.split('-').reverse().join('/') : '--/--/----';
+
+        const planTypeEl = document.getElementById('plan-status-type');
+        if (planTypeEl) {
+            const typeMap = { 'individual': 'Plano Individual', 'casal': 'Plano Casal' };
+            planTypeEl.innerText = typeMap[data.planoAtual] || data.tipoConsultoria || 'Consultoria Online';
+        }
+
+        calculateProgress(data.startDate, data.expiryDate);
+        
+        // Filter plans
+        const planIndividual = document.getElementById('plan-individual');
+        const planCasal = document.getElementById('plan-casal');
+        if (planIndividual && planCasal) {
+            if (data.planoAtual === 'casal') {
+                planIndividual.style.display = 'none';
+                planCasal.style.display = 'block';
+            } else {
+                planIndividual.style.display = 'block';
+                planCasal.style.display = 'none';
+            }
+        }
+        
+        // Pillars Tab
+        const pillarsContainer = document.getElementById('pillars-container');
+        pillarsContainer.innerHTML = '';
+        if (data.pillars && data.pillars.length > 0) {
+            const colorMap = {
+                'p-red': { border: '#ef4444', bg: '#fef2f2', text: '#991b1b' },
+                'p-cyan': { border: '#06b6d4', bg: '#ecfeff', text: '#155e75' },
+                'p-purple': { border: '#a855f7', bg: '#faf5ff', text: '#6b21a8' },
+                'p-blue': { border: '#3b82f6', bg: '#eff6ff', text: '#1e40af' },
+                'p-green': { border: '#10b981', bg: '#f0fdf4', text: '#166534' },
+                'p-orange': { border: '#f97316', bg: '#fff7ed', text: '#9a3412' },
+                'p-pink': { border: '#ec4899', bg: '#fdf2f8', text: '#9d174d' }
+            };
+
+            data.pillars.forEach(p => {
+                const theme = colorMap[p.color] || colorMap['p-pink'];
+                // Dark mode adjustments could be handled via CSS variables or classes, but inline styles are used here.
+                // For simplicity, we keep light mode colors which look okay in dark mode too (as "cards"), 
+                // or we could add a specific class.
+                
+                pillarsContainer.innerHTML += `
+                <div style="background: ${theme.bg}; border-radius: 16px; padding: 20px; border: 1px solid ${theme.border}30; box-shadow: 0 4px 15px ${theme.border}15; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; color: ${theme.border}; opacity: 0.05; transform: rotate(15deg);">
+                        <i class="fa-solid ${p.icon}"></i>
+                    </div>
+                    <div style="font-weight: 800; font-size: 1rem; margin-bottom: 8px; color: ${theme.text}; display: flex; align-items: center; gap: 10px; position: relative; z-index: 2;">
+                        <div style="width: 32px; height: 32px; background: ${theme.border}; color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; box-shadow: 0 4px 10px ${theme.border}40;">
+                            <i class="fa-solid ${p.icon}"></i>
+                        </div>
+                        ${p.title}
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text); opacity: 0.8; line-height: 1.6; position: relative; z-index: 2;">${p.text}</div>
+                </div>`;
+            });
+        } else {
+            pillarsContainer.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding:20px;">Sem pilares definidos.</div>';
+        }
+
+        const list = document.getElementById('wList');
+        list.innerHTML = '';
+
+        // Add Expand/Collapse All button
+        list.innerHTML += `
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:10px;">
+                <button onclick="toggleAllBlocks(false)" title="Recolher Tudo" style="background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.05); transition:0.2s;">
+                    <i class="fa-solid fa-angles-up"></i>
+                </button>
+                <button onclick="toggleAllBlocks(true)" title="Expandir Tudo" style="background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.05); transition:0.2s;">
+                    <i class="fa-solid fa-angles-down"></i>
+                </button>
+            </div>
+        `;
+
+        if(data.blocks) {
+            data.blocks.forEach((blk, bIdx) => {
+                // Migration check
+                if (blk.items && !blk.stages) {
+                    blk.stages = {
+                        mobilidade: [],
+                        ativacao: [],
+                        forca: blk.items,
+                        desaceleracao: []
+                    };
+                }
+
+                let itemsHtml = '';
+                const stagesDef = [
+                    { id: 'mobilidade', name: 'Mobilidade', icon: 'fa-child-reaching', color: '#e8f8f0', text: '#27ae60' },
+                    { id: 'ativacao', name: 'Ativação', icon: 'fa-bolt', color: '#fff8e7', text: '#f39c12' },
+                    { id: 'forca', name: 'Força & Carga', icon: 'fa-dumbbell', color: '#ffeaec', text: '#e74c3c' },
+                    { id: 'desaceleracao', name: 'Desaceleração', icon: 'fa-leaf', color: '#eaf4fc', text: '#2980b9' }
+                ];
+
+                if (blk.stages) {
+                    stagesDef.forEach(stg => {
+                        const stageItems = blk.stages[stg.id] || [];
+                        if (stageItems.length > 0) {
+                            const stageCollapsed = blk.stages[stg.id].collapsed !== false; // Default collapsed
+                            
+                            let stageItemsHtml = '';
+                            stageItems.forEach((item, iIdx) => {
+                                stageItemsHtml += renderExercise(bIdx, stg.id, iIdx, item);
+                            });
+                            
+                            itemsHtml += `
+                                <div class="stage-container" style="margin-top:10px; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+                                    <div class="stage-header" onclick="toggleStage(${bIdx}, '${stg.id}')" style="padding:10px; background:${stg.color}; color:${stg.text}; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                                        <div style="font-weight:700; font-size:0.85rem;"><i class="fa-solid ${stg.icon}"></i> ${stg.name}</div>
+                                        <i id="stage-icon-${bIdx}-${stg.id}" class="fa-solid fa-chevron-down chevron-icon" style="transition:transform 0.3s; transform:rotate(${stageCollapsed ? '-90deg' : '0deg'});"></i>
+                                    </div>
+                                    <div id="stage-content-${bIdx}-${stg.id}" class="stage-content" style="padding:10px; display:${stageCollapsed ? 'none' : 'block'};">
+                                        ${stageItemsHtml}
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                } else {
+                    const items = blk.items || [];
+                    items.forEach((item, iIdx) => {
+                        itemsHtml += renderExercise(bIdx, 'forca', iIdx, item);
+                    });
+                }
+
+                const collapseId = `blk-${bIdx}`;
+                list.innerHTML += `
+                <div id="blk-container-${bIdx}" class="${blk.collapsed !== false ? 'is-closed' : ''}" style="margin-bottom:15px; transition: 0.3s;">
+                    <div class="section-header" onclick="toggleBlock(${bIdx})">
+                        <div style="flex:1;">
+                            <h3 class="section-title">${blk.name || 'Bloco'}</h3>
+                            ${blk.note ? `<div class="block-desc">${blk.note}</div>` : (blk.desc ? `<div class="block-desc">${blk.desc}</div>` : '')}
+                        </div>
+                        <div class="block-actions">
+                            <i class="fas fa-chevron-down chevron-icon" id="icon-blk-${bIdx}"></i>
+                        </div>
+                    </div>
+                    <div id="blk-${bIdx}" class="block-content-area">
+                        ${itemsHtml}
+                        <button class="btn-finish-workout" onclick="finishWorkout('${blk.name ? blk.name.replace(/'/g, "\\'") : 'Bloco'}')" style="margin-top: 15px; width: 100%;"><i class="fa-solid fa-trophy"></i> FINALIZAR ${blk.name ? blk.name.toUpperCase() : 'BLOCO'}</button>
+                    </div>
+                </div>`;
+            });
+            
+        }
+        restoreProgress();
+        document.querySelectorAll('.ex-card').forEach(c=>updateSetUI(c.id.replace('card-','')));
+        refreshPriorLoads();
+        checkBlocksState();
+        
+        // Auto-open first undone exercise
+        const allCards = Array.from(document.querySelectorAll('.ex-card'));
+        const firstUndone = allCards.find(c => !c.classList.contains('done'));
+        if (firstUndone) {
+            firstUndone.classList.remove('collapsed');
+            const icon = firstUndone.querySelector('.ex-header .fa-chevron-down');
+            if (icon) icon.style.transform = 'rotate(0deg)';
+        }
+        
+        setTimeout(updateHeaderHeight, 50);
+    }
+
+    function calculateProgress(startStr, endStr) {
+        if(!startStr || !endStr) return;
+        
+        const [sy, sm, sd] = startStr.split('-');
+        const [ey, em, ed] = endStr.split('-');
+        const start = new Date(sy, sm-1, sd);
+        const end = new Date(ey, em-1, ed);
+        const today = new Date();
+        
+        // Normalize times
+        start.setHours(0,0,0,0); end.setHours(0,0,0,0); today.setHours(0,0,0,0);
+        
+        const totalDays = (end - start) / (1000 * 60 * 60 * 24);
+        const daysPassed = (today - start) / (1000 * 60 * 60 * 24);
+        const daysLeft = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+        
+        let percent = (daysPassed / totalDays) * 100;
+        if(percent < 0) percent = 0;
+        if(percent > 100) percent = 100;
+        
+        const badge = document.getElementById('val-days-left');
+        const miniBar = document.getElementById('plan-progress-mini');
+        const planDaysEl = document.getElementById('plan-status-days');
+
+        // Define cor progressiva: verde → amarelo → vermelho
+        let barColor;
+        if (daysLeft <= 0)      barColor = '#ef4444';
+        else if (daysLeft <= 5) barColor = '#f59e0b';
+        else if (percent >= 75) barColor = '#f97316';
+        else                    barColor = '#10b981';
+
+        setTimeout(() => {
+            if (miniBar) {
+                miniBar.style.width = percent + '%';
+                miniBar.style.background = barColor;
+            }
+        }, 600);
+
+        if (daysLeft > 0) {
+            if (badge) badge.innerText = Math.ceil(daysLeft) + ' dias';
+            if (planDaysEl) planDaysEl.innerText = Math.ceil(daysLeft) + ' dias restantes';
+        } else {
+            if (badge) badge.innerText = 'Expirado';
+            if (planDaysEl) planDaysEl.innerText = 'Plano expirado';
+        }
+
+        // Color logic — expired lock e banner
+        const expiredLock = document.getElementById('expired-lock');
+        const wList = document.getElementById('wList');
+        const bannerRenovar = document.getElementById('banner-renovar');
+        const bannerTexto = document.getElementById('banner-renovar-texto');
+
+        if (daysLeft <= 0) {
+            if (wList) wList.style.display = 'none';
+            if (expiredLock) expiredLock.style.display = 'block';
+            if (bannerRenovar) bannerRenovar.style.display = 'flex';
+            if (bannerTexto) bannerTexto.innerText = 'Plano expirado.';
+        } else if (daysLeft <= 5) {
+            if (wList) wList.style.display = 'block';
+            if (expiredLock) expiredLock.style.display = 'none';
+            if (bannerRenovar) bannerRenovar.style.display = 'flex';
+            if (bannerTexto) bannerTexto.innerText = 'Plano encerra em ' + Math.ceil(daysLeft) + ' dia' + (Math.ceil(daysLeft) > 1 ? 's' : '') + '.';
+        } else {
+            if (wList) wList.style.display = 'block';
+            if (expiredLock) expiredLock.style.display = 'none';
+            if (bannerRenovar) bannerRenovar.style.display = 'none';
+        }
+    }
+
+    function haptic(type = 'light') {
+        if (!navigator.vibrate) return;
+        if (type === 'light') navigator.vibrate(10);
+        if (type === 'medium') navigator.vibrate(30);
+        if (type === 'heavy') navigator.vibrate([50, 50, 50]);
+        if (type === 'success') navigator.vibrate([30, 50, 30, 50, 50]);
+    }
+
+    let voiceEnabled = true;
+    let ptVoice = null;
+
+    function initVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        ptVoice = voices.find(v => v.lang === 'pt-BR' || v.lang === 'pt_BR') || 
+                  voices.find(v => v.lang.startsWith('pt')) || 
+                  voices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = initVoice;
+        initVoice();
+    }
+
+    function toggleVoice() {
+        voiceEnabled = !voiceEnabled;
+        const icon = document.querySelector('#voice-btn i');
+        if (voiceEnabled) {
+            icon.className = 'fa-solid fa-volume-high';
+            speak("Treinador de voz ativado.");
+        } else {
+            icon.className = 'fa-solid fa-volume-xmark';
+            window.speechSynthesis.cancel();
+        }
+    }
+
+    function speak(text) {
+        if (!voiceEnabled || !('speechSynthesis' in window)) return;
+        
+        window.speechSynthesis.cancel(); // Interrupt previous speech
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (ptVoice) utterance.voice = ptVoice;
+        utterance.lang = 'pt-BR';
+        utterance.rate = 1.15; // Slightly faster for energy
+        utterance.pitch = 1.05; // Slightly higher pitch for clarity
+        
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function playCheers() {
+        try {
+            // A short, synthesized "cheer/success" sound using Web Audio API to avoid external file dependencies
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Chord 1
+            const osc1 = ctx.createOscillator(); osc1.type = 'triangle'; osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+            const osc2 = ctx.createOscillator(); osc2.type = 'triangle'; osc2.frequency.setValueAtTime(659.25, ctx.currentTime); // E5
+            const osc3 = ctx.createOscillator(); osc3.type = 'triangle'; osc3.frequency.setValueAtTime(783.99, ctx.currentTime); // G5
+            
+            const gainNode = ctx.createGain();
+            gainNode.gain.setValueAtTime(0, ctx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+            
+            osc1.connect(gainNode); osc2.connect(gainNode); osc3.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            osc1.start(); osc2.start(); osc3.start();
+            osc1.stop(ctx.currentTime + 1.5); osc2.stop(ctx.currentTime + 1.5); osc3.stop(ctx.currentTime + 1.5);
+        } catch(e) { console.log("Audio not supported"); }
+    }
+
+    const pseData = [
+        { emoji: '🥱', text: 'Fácil Demais', color: '#3b82f6' },
+        { emoji: '😌', text: 'Fácil', color: '#4ade80' },
+        { emoji: '🙂', text: 'Confortável', color: '#84cc16' },
+        { emoji: '😐', text: 'Moderado', color: '#facc15' },
+        { emoji: '🤔', text: 'Um pouco difícil', color: '#eab308' },
+        { emoji: '😅', text: 'Difícil', color: '#f59e0b' },
+        { emoji: '🥵', text: 'Muito Difícil', color: '#f97316' },
+        { emoji: '😫', text: 'Quase no limite', color: '#ef4444' },
+        { emoji: '🤬', text: 'Falha', color: '#b91c1c' },
+        { emoji: '💀', text: 'Morte', color: '#7f1d1d' }
+    ];
+
+    function updatePSE(uid, val) {
+        const data = pseData[val - 1];
+        const disp = document.getElementById(`pse-disp-${uid}`);
+        if(disp) {
+            disp.innerHTML = `<span style="font-size:1.2rem; line-height:1;">${data.emoji}</span><span style="color:${data.color}; font-size:0.78rem; font-weight:800; text-transform:uppercase;">${data.text}</span>`;
+        }
+        saveProgress(uid, 'pse', val);
+    }
+
+    function toggleNota(uid) {
+        const wrap = document.getElementById(`nota-wrap-${uid}`);
+        const icon = document.getElementById(`nota-icon-${uid}`);
+        if (!wrap) return;
+        const isOpen = wrap.style.maxHeight && wrap.style.maxHeight !== '0px';
+        if (isOpen) {
+            wrap.style.maxHeight = '0px';
+            if (icon) icon.style.transform = 'rotate(0deg)';
+        } else {
+            wrap.style.maxHeight = '120px';
+            if (icon) icon.style.transform = 'rotate(180deg)';
+            const ta = document.getElementById(`nota-${uid}`);
+            if (ta) ta.focus();
+        }
+    }
+
+    function toggleHistNota(editId) {
+        const editDiv = document.getElementById(`${editId}-edit`);
+        const txtDiv  = document.getElementById(`${editId}-txt`);
+        if (!editDiv) return;
+        const isOpen = editDiv.style.display !== 'none';
+        editDiv.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) {
+            const ta = document.getElementById(`${editId}-ta`);
+            if (ta) ta.focus();
+        }
+    }
+
+    async function saveHistNota(editId, nomeAluno, exercicio, dataHora) {
+        const ta  = document.getElementById(`${editId}-ta`);
+        const txt = document.getElementById(`${editId}-txt`);
+        if (!ta) return;
+        const novaNote = ta.value.trim();
+        const btnSave  = ta.parentElement.querySelector('button:last-child');
+        if (btnSave) { btnSave.disabled = true; btnSave.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>'; }
+
+        try {
+            const GAS_URL = "https://teste.invalid/mock";
+            const res = await testFetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    tipo: 'atualizar_nota',
+                    chave: 'FICTICIO_SEM_CREDENCIAL',
+                    nomeAluno,
+                    exercicio,
+                    dataHora,
+                    notas: novaNote
+                })
+            });
+            const result = await res.json();
+            if (!result.ok && result.status !== 'sucesso') throw new Error(result.mensagem || 'Erro');
+
+            // Atualiza UI sem recarregar histórico
+            if (txt) { txt.textContent = novaNote; }
+            toggleHistNota(editId);
+            haptic('success');
+        } catch(e) {
+            alert('Erro ao salvar: ' + e.message);
+            if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = '<i class="fa-solid fa-check" style="margin-right:4px;"></i>Salvar'; }
+        }
+    }
+
+    async function deleteHistNota(editId, nomeAluno, exercicio, dataHora) {
+        const txtDiv = document.getElementById(`${editId}-txt`);
+        try {
+            const GAS_URL = "https://teste.invalid/mock";
+            const res = await testFetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    tipo: 'atualizar_nota',
+                    chave: 'FICTICIO_SEM_CREDENCIAL',
+                    nomeAluno,
+                    exercicio,
+                    dataHora,
+                    notas: ''
+                })
+            });
+            const result = await res.json();
+            if (!result.ok && result.status !== 'sucesso') throw new Error(result.mensagem || 'Erro');
+
+            // Remove bloco de nota da UI
+            const notaBloco = txtDiv ? txtDiv.closest('div[style*="border-left"]') : null;
+            if (notaBloco) notaBloco.remove();
+            haptic('medium');
+        } catch(e) {
+            alert('Erro ao excluir: ' + e.message);
+        }
+    }
+
+    function saveLocalInput(id, val) {
+        testStorage.setItem(id, val);
+    }
+
+    function toggleExercise(uid) {
+        haptic('light');
+        const card = document.getElementById(`card-${uid}`);
+        card.classList.toggle('collapsed');
+        
+        const icon = card.querySelector('.ex-header .fa-chevron-down');
+        if(icon) {
+            if(card.classList.contains('collapsed')) {
+                icon.style.transform = 'rotate(-90deg)';
+            } else {
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    }
+
+    function renderExercise(bIdx, stageId, iIdx, item) {
+        const uid = `${bIdx}-${stageId}-${iIdx}`;
+        let mClass = 'm-Normal';
+        if(item.method && item.method !== 'Normal') {
+            mClass = `m-${item.method.replace(' ','-')}`;
+        }
+
+        const hasVideo = item.link && item.link.length > 5;
+        const restTime = parseInt(item.rest) || 0;
+        
+        const methodBadge = (item.method && item.method !== 'Normal') ? `<span style="font-size: 0.6rem; background: var(--border); padding: 2px 6px; border-radius: 4px; color: var(--text-muted); font-weight: 700; margin-left: 5px;">${item.method}</span>` : '';
+        
+        // Determine if this exercise uses load (kg)
+        // For now, we infer it from the method or name, or assume true if not explicitly disabled.
+        // In the future, the Generator can pass a specific flag: item.useLoad = false
+        const itemName = item.name || '';
+        const usesLoad = item.method !== 'Calistenia' && !itemName.toLowerCase().includes('prancha') && !itemName.toLowerCase().includes('abdominal');
+        
+        let numSets = parseInt(item.sets) || 1;
+        let setsHtml = '';
+        for(let s=1; s<=numSets; s++) {
+            setsHtml += `
+            <div class="set-row no-load" style="grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:8px 0;border-bottom:1px solid var(--border)">
+                <div style="min-width:0"><div class="set-lbl">Série ${s}</div>
+                    <div class="test-prior" data-set="${s}" style="font-size:.7rem;color:var(--text-muted);margin:3px 0">Anterior: carregando…</div>
+                    <input type="text" class="s-input" id="carga-reps-${uid}-${s}" placeholder="Carga / Reps ou tempo" aria-label="Registro atual da série ${s}">
+                </div>
+                <button type="button" id="series-btn-${uid}-${s}" aria-pressed="false" onclick="toggleSeries('${uid}', ${s}, ${restTime})" style="min-height:44px;padding:7px 9px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:.75rem;font-weight:800">Concluir</button>
+            </div>`;
+        }
+        
+        return `
+        <div class="ex-card ${mClass} collapsed" id="card-${uid}">
+            <div class="ex-header" onclick="toggleExercise('${uid}')">
+                <div class="ex-title ${hasVideo ? 'has-video' : ''}">
+                    ${itemName} ${methodBadge}
+                    ${hasVideo ? `<a href="${item.link}" target="_blank" class="ex-video-btn" onclick="event.stopPropagation(); haptic('light');"><i class="fa-solid fa-play"></i> VER VÍDEO</a>` : ''}
+                </div>
+                <i class="fa-solid fa-chevron-down" style="color:var(--text-muted); font-size:0.9rem; transition: 0.3s; transform: rotate(-90deg);"></i>
+            </div>
+            
+            <div class="ex-body" id="ex-body-${uid}">
+                ${item.note ? `<div class="ex-obs" style="margin-top:0; margin-bottom:15px;"><i class="fa-solid fa-circle-info mt-0.5"></i> <div>${item.note}</div></div>` : ''}
+
+                <div class="ex-grid-stats" style="grid-template-columns: 1fr 1fr; max-width: 200px; margin: 0 auto 10px;">
+                    <div class="stat-box"><span class="stat-val">${item.sets || '-'}</span><span class="stat-lbl">Séries</span></div>
+                    <div class="stat-box"><span class="stat-val">${item.reps || '-'}</span><span class="stat-lbl">Reps</span></div>
+                </div>
+
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
+                    ${setsHtml}
+                </div>
+
+                <div class="pse-container">
+                    <div id="pse-disp-${uid}" class="pse-display">
+                        <span style="font-size:1.2rem; line-height:1;">🤔</span>
+                        <span style="color:#eab308; font-size:0.78rem; font-weight:800; text-transform:uppercase;">Um pouco difícil</span>
+                    </div>
+                    <input type="range" class="pse-range" min="1" max="10" value="5" id="pse-${uid}" oninput="updatePSE('${uid}', this.value)">
+                </div>
+
+                <div style="margin-top:12px;">
+                    <button onclick="toggleNota('${uid}')" style="width:100%; background:rgba(0,168,232,0.06); border:1px dashed rgba(0,168,232,0.35); border-radius:10px; padding:8px 14px; color:var(--text-muted); font-size:0.78rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:background 0.2s;">
+                        <i class="fa-regular fa-comment-dots" style="font-size:0.85rem; color:var(--accent);"></i>
+                        <span id="nota-lbl-${uid}">Adicionar observação sobre o exercício</span>
+                        <i class="fa-solid fa-chevron-down" id="nota-icon-${uid}" style="font-size:0.6rem; margin-left:auto; transition:transform 0.25s;"></i>
+                    </button>
+                    <div id="nota-wrap-${uid}" style="max-height:0; overflow:hidden; transition:max-height 0.3s ease;">
+                        <textarea id="nota-${uid}" placeholder="Ex: senti dificuldade na descida, aumentei 2kg, joelho doendo..." oninput="saveProgress('${uid}', 'nota', this.value)" style="width:100%; margin-top:8px; padding:10px 12px; background:var(--bg); border:1px solid rgba(0,168,232,0.25); border-radius:10px; color:var(--text); font-size:0.82rem; resize:none; height:72px; outline:none; font-family:inherit; line-height:1.5; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+
+                <div class="btn-actions">
+                    ${restTime > 0 ? `
+                    <button class="btn-descanso" onclick="openTimer(${restTime})">
+                        <i class="fa-solid fa-pause-circle"></i> DESCANSO (${restTime}s)
+                    </button>
+                    ` : ''}
+                    <button class="btn-feito" onclick="toggleDone('${uid}', ${restTime})" ${restTime === 0 ? 'style="flex: 1;"' : ''}>
+                        <i class="fa-solid fa-check-circle"></i> FEITO
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    async function toggleDone(uid, restTime) {
+        haptic('medium');
+        const card = document.getElementById(`card-${uid}`);
+        const icon = card.querySelector('.ex-header .fa-chevron-down');
+        
+        if(card.classList.contains('done')) {
+            return;
+            card.classList.remove('done');
+            card.classList.remove('collapsed');
+            if(icon) icon.style.transform = 'rotate(0deg)';
+            testStorage.removeItem(`done_${uid}`);
+            checkBlocksState();
+        } else {
+            if(pendingSaves.has(uid)||!stateFor(uid).every(Boolean))return;
+            pendingSaves.add(uid);updateSetUI(uid);
+            let ok=false;try{ok=await sendHistoryData(uid)}finally{pendingSaves.delete(uid)}
+            if(!ok){updateSetUI(uid);alert('Falha na gravação fictícia. Seus valores continuam disponíveis. Tente novamente.');return;}
+            card.classList.add('done');
+            card.classList.add('collapsed');
+            if(icon) icon.style.transform = 'rotate(-90deg)';
+            testStorage.setItem(`done_${uid}`, '1');
+            
+            updateSetUI(uid);
+            
+            // Auto-open next exercise
+            const allCards = Array.from(document.querySelectorAll('.ex-card'));
+            const currentIndex = allCards.indexOf(card);
+            let nextExerciseText = "";
+            let nextCard = null;
+            
+            if (currentIndex !== -1 && currentIndex + 1 < allCards.length) {
+                nextCard = allCards[currentIndex + 1];
+                if (!nextCard.classList.contains('done')) {
+                    nextCard.classList.remove('collapsed');
+                    const nextIcon = nextCard.querySelector('.ex-header .fa-chevron-down');
+                    if(nextIcon) nextIcon.style.transform = 'rotate(0deg)';
+                    
+                    // Scroll to next card smoothly after a tiny delay
+                    setTimeout(() => {
+                        nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300);
+                }
+                
+                // Determine if phase changed
+                const currentUid = card.id.replace('card-', '');
+                const nextUid = nextCard.id.replace('card-', '');
+                const currentStageId = currentUid.split('-')[1];
+                const nextStageId = nextUid.split('-')[1];
+                
+                let phaseText = "";
+                if (currentStageId !== nextStageId) {
+                    const stagesMap = {
+                        'mobilidade': 'fase de mobilidade',
+                        'ativacao': 'fase de ativação',
+                        'forca': 'fase de força e carga',
+                        'desaceleracao': 'fase de desaceleração'
+                    };
+                    const nextPhaseName = stagesMap[nextStageId] || 'próxima fase';
+                    phaseText = `Iniciando ${nextPhaseName}. `;
+                }
+
+                const nextNameEl = nextCard.querySelector('.ex-title');
+                if (nextNameEl) {
+                    const clone = nextNameEl.cloneNode(true);
+                    const badge = clone.querySelector('span');
+                    if(badge) badge.remove();
+                    const videoBtn = clone.querySelector('a');
+                    if(videoBtn) videoBtn.remove();
+                    
+                    let nextName = clone.textContent.trim();
+                    nextExerciseText = `${phaseText}Prepare-se para o próximo exercício: ${nextName}.`;
+                }
+            } else if (currentIndex + 1 === allCards.length) {
+                nextExerciseText = "Treino finalizado. Parabéns!";
+            }
+
+            // Force timer if there is rest time
+            if(restTime > 0) {
+                openTimer(restTime, true, nextExerciseText);
+            } else if (nextExerciseText) {
+                speak(nextExerciseText);
+            }
+            
+            checkBlocksState();
+        }
+    }
+    
+    async function sendHistoryData(uid) {
+        try {
+            const parts = uid.split('-');
+            const bIdx = parseInt(parts[0]);
+            const stageId = parts[1];
+            const iIdx = parseInt(parts[2]);
+            
+            let item;
+            if (currentData.blocks[bIdx].stages) {
+                item = currentData.blocks[bIdx].stages[stageId][iIdx];
+            } else {
+                item = currentData.blocks[bIdx].items[iIdx];
+            }
+            
+            const numSets = parseInt(item.sets) || 1;
+            let cargaRepsArr = [];
+            for(let s=1; s<=numSets; s++) {
+                const val = document.getElementById(`carga-reps-${uid}-${s}`)?.value || '';
+                if(val) {
+                    cargaRepsArr.push(`Série ${s}, ${val}`);
+                }
+            }
+            const cargaRepsStr = cargaRepsArr.join(' | ');
+            
+            const rpeVal = document.getElementById(`pse-${uid}`)?.value || '5';
+            const rpeText = pseData[rpeVal - 1].text;
+
+            const payload = {
+                tipo: "historico",
+                chave: "FICTICIO_SEM_CREDENCIAL",
+                email: currentData.email || "",
+                nomeAluno: currentData.name || "Aluno",
+                nomeTreino: currentData.blocks[bIdx].name || "Treino",
+                exercicio: item.name || "",
+                exercicioId: item.id || "",
+                cargaReps: cargaRepsStr,
+                rpe: `${rpeVal} - ${rpeText}`,
+                notas: document.getElementById(`nota-${uid}`)?.value.trim() || ""
+            };
+            
+            const res=await testFetch("https://teste.invalid/mock",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+            const result=await res.json();
+            return res.ok&&(result.ok===true||result.status==='sucesso');
+            
+        } catch(e) {
+            console.error("Erro ao enviar histórico:", e);
+            return false;
+        }
+    }
+
+    function togglePlan(id) {
+        const el = document.getElementById('expand-' + id);
+        const arrow = document.getElementById('arrow-' + id);
+        if (!el) return;
+        const isOpen = el.style.maxHeight && el.style.maxHeight !== '0px';
+        el.style.maxHeight = isOpen ? '0px' : '220px';
+        if (arrow) arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function openPayment(url) {
+        alert('Simulação: '+url+' — nenhuma cobrança aberta.');
+    }
+
+    function checkBlocksState() {
+        // Function disabled: all blocks are unlocked by default.
+    }
+
+    let currentFinishBlock = 'treino';
+    function finishWorkout(blockName = 'treino') {
+        currentFinishBlock = blockName;
+        document.getElementById('finish-modal-title').innerText = `Finalizar ${blockName.toUpperCase()}?`;
+        document.getElementById('finish-modal').style.display = 'flex';
+    }
+
+    function closeFinishModal() {
+        document.getElementById('finish-modal').style.display = 'none';
+    }
+
+    function confirmFinishWorkout() {
+        if(pendingSaves.size){alert('Aguarde a gravação fictícia.');return;}
+        const unfinished=[...document.querySelectorAll('.ex-card:not(.done)')].some(c=>stateFor(c.id.replace('card-','')).some(Boolean)||[...c.querySelectorAll('.s-input')].some(i=>i.value.trim()));
+        if(unfinished){alert('Conclua os exercícios iniciados antes de finalizar o treino.');return;}
+        closeFinishModal();
+        
+        haptic('success');
+        playCheers();
+        if (typeof confetti === 'function') {
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#00A8E8', '#f97316', '#ffffff', '#facc15'] });
+            setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { y: 0.5 }, colors: ['#00A8E8', '#f97316', '#ffffff'] }), 400);
+        }
+        document.getElementById('congrats-overlay').style.display = 'flex';
+        
+        // Registros já gravados individualmente.
+        sessionSerial++;setStates.clear();
+        document.querySelectorAll('.s-input').forEach(input=>{input.value='';input.classList.remove('filled')});
+        document.querySelectorAll('.ex-card').forEach(c=>{c.classList.remove('done');updateSetUI(c.id.replace('card-',''))});
+        refreshPriorLoads();
+        Object.keys(testStorage).forEach(key => {
+            if(key.startsWith('done_')) {
+                testStorage.removeItem(key);
+            }
+        });
+        
+        document.querySelectorAll('.ex-card').forEach(c => {
+            c.classList.remove('done');
+            c.classList.add('collapsed');
+            const icon = c.querySelector('.ex-header .fa-chevron-down');
+            if(icon) icon.style.transform = 'rotate(-90deg)';
+        });
+        
+        document.querySelectorAll('.block-content-area').forEach(el => {
+            el.style.maxHeight = '0px';
+            el.style.opacity = '0';
+        });
+        document.querySelectorAll('.fas.fa-chevron-down').forEach(el => {
+            el.style.transform = 'rotate(-90deg)';
+        });
+        
+        checkBlocksState();
+        
+        // Após 1.5s mostra o formulário de feedback (não fecha automaticamente)
+        setTimeout(() => {
+            const form = document.getElementById('feedback-treino-form');
+            if (form) form.style.display = 'block';
+        }, 1500);
+    }
+
+    function skipPostWorkoutFeedback() {
+        document.getElementById('congrats-overlay').style.display = 'none';
+        document.getElementById('feedback-treino-text').value = '';
+        document.getElementById('feedback-treino-form').style.display = 'none';
+        go(3);
+    }
+
+    async function sendPostWorkoutFeedback() {
+        const texto = document.getElementById('feedback-treino-text').value.trim();
+        const btn   = document.getElementById('btn-send-feedback-treino');
+
+        // Se vazio, age como Pular
+        if (!texto) { skipPostWorkoutFeedback(); return; }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Enviando...';
+
+        try {
+            const GAS_URL = "https://teste.invalid/mock";
+            const res = await testFetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    tipo:      'feedback_treino',
+                    chave:     'FICTICIO_SEM_CREDENCIAL',
+                    email:     currentData ? currentData.email : '',
+                    nomeAluno: currentData ? currentData.name  : 'Aluno',
+                    mensagem:  texto
+                })
+            });
+            const result = await res.json();
+            if (result.status !== 'sucesso') throw new Error(result.mensagem || 'Erro no servidor');
+            haptic('success');
+        } catch(e) {
+            console.warn('Feedback pós-treino não enviado:', e.message);
+            // Falha silenciosa — não bloqueia o aluno
+        } finally {
+            document.getElementById('congrats-overlay').style.display = 'none';
+            document.getElementById('feedback-treino-text').value = '';
+            document.getElementById('feedback-treino-form').style.display = 'none';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Feedback';
+            go(3);
+        }
+    }
+
+    function saveProgress(uid, field, val) {
+        testStorage.setItem(`${field}_${uid}`, val);
+    }
+
+    function restoreProgress() {
+        // Sem restauração posicional de carga: a sessão fictícia inicia vazia.
+        document.querySelectorAll('.ex-card').forEach(c=>updatePSE(c.id.replace('card-',''),5));
+    }
+
+    let cachedHistoryData = [];
+    let currentCalMonth = new Date().getMonth();
+    let currentCalYear = new Date().getFullYear();
+
+    async function renderHistory() {
+        const list = document.getElementById('history-list');
+        if(!list) return;
+        
+        if(!currentData || !currentData.name) {
+            list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">Carregando...</div>';
+            return;
+        }
+
+        list.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:2rem; color:var(--accent); margin-bottom:10px;"></i><br>Buscando seu histórico...</div>';
+
+        try {
+            const url = "https://teste.invalid/mock";
+            const emailParam = encodeURIComponent(currentData.email || "");
+            const nomeParam = encodeURIComponent(currentData.name || "");
+            const res = await testFetch(url + "?tipo=historico&email=" + emailParam + "&nome=" + nomeParam + "&t=" + Date.now());
+            const data = await res.json();
+            
+            cachedHistoryData = Array.isArray(data) ? data : [];
+
+            renderHistoryUI();
+
+        } catch(e) {
+            console.error(e);
+            list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--danger);">Erro ao carregar histórico. Tente novamente mais tarde.</div>';
+        }
+    }
+
+    function renderHistoryUI() {
+        const list = document.getElementById('history-list');
+        if(cachedHistoryData.length === 0) {
+            list.innerHTML = `
+            <div style="padding:30px 20px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; text-align:center; color:var(--text-muted);">
+                <i class="fa-solid fa-dumbbell" style="font-size:2rem; margin-bottom:10px; opacity:0.5;"></i>
+                <div style="font-weight:800; font-size:1.1rem; color:var(--primary);">Nenhum treino salvo</div>
+                <div style="font-size:0.85rem; margin-top:5px;">Finalize um treino para ver seu histórico aqui.</div>
+            </div>`;
+            return;
+        }
+
+        const grouped = {};
+        cachedHistoryData.forEach(row => {
+            let fullDate = row['Data/Hora'] || 'Data Desconhecida';
+            let dateOnly = fullDate;
+            let timeOnly = '';
+            
+            try {
+                if (typeof fullDate === 'string' && fullDate.includes('T') && fullDate.includes('Z')) {
+                    const d = new Date(fullDate);
+                    if (!isNaN(d.getTime())) {
+                        const dia = String(d.getDate()).padStart(2, '0');
+                        const mes = String(d.getMonth() + 1).padStart(2, '0');
+                        const ano = d.getFullYear();
+                        const hora = String(d.getHours()).padStart(2, '0');
+                        const min = String(d.getMinutes()).padStart(2, '0');
+                        dateOnly = `${dia}/${mes}/${ano}`;
+                        timeOnly = `${hora}:${min}`;
+                    }
+                } else if (fullDate instanceof Date || (typeof fullDate === 'string' && !isNaN(Date.parse(fullDate)) && !fullDate.includes('/'))) {
+                     const d = new Date(fullDate);
+                     if (!isNaN(d.getTime())) {
+                        const dia = String(d.getDate()).padStart(2, '0');
+                        const mes = String(d.getMonth() + 1).padStart(2, '0');
+                        const ano = d.getFullYear();
+                        const hora = String(d.getHours()).padStart(2, '0');
+                        const min = String(d.getMinutes()).padStart(2, '0');
+                        dateOnly = `${dia}/${mes}/${ano}`;
+                        timeOnly = `${hora}:${min}`;
+                     }
+                } else if (typeof fullDate === 'string' && fullDate.includes(' às ')) {
+                    const parts = fullDate.split(' às ');
+                    dateOnly = parts[0];
+                    timeOnly = parts[1];
+                } else if (typeof fullDate === 'string' && fullDate.includes(' ')) {
+                    const parts = fullDate.split(' ');
+                    dateOnly = parts[0];
+                    timeOnly = parts[1];
+                }
+            } catch (e) {
+                // Keep original if parsing fails
+            }
+            
+            row._timeOnly = timeOnly;
+            
+            if(!grouped[dateOnly]) grouped[dateOnly] = [];
+            grouped[dateOnly].push(row);
+        });
+
+        const sortedDates = Object.keys(grouped).sort((a, b) => {
+            if(a === 'Data Desconhecida') return 1;
+            if(b === 'Data Desconhecida') return -1;
+            try {
+                const [d1, m1, y1] = a.split('/');
+                const [d2, m2, y2] = b.split('/');
+                return new Date(y2, m2-1, d2) - new Date(y1, m1-1, d1);
+            } catch(e) { return 0; }
+        });
+
+        let html = buildCalendarHTML(cachedHistoryData);
+        html += '<div style="text-align:center; padding:10px 15px 5px; color:var(--text-muted); font-size:0.78rem; font-weight:600;">';
+        html += '<i class="fa-solid fa-hand-pointer" style="color:var(--accent); margin-right:5px;"></i> Toque em um dia verde para ver o treino';
+        html += '</div>';
+        html += '<div class="history-feed">';
+        
+        const rpeEmojis = ['🥱','😌','🙂','😐','🤔','😅','🥵','😫','🤬','💀'];
+
+        sortedDates.forEach(date => {
+            const items = grouped[date];
+            
+            // Group by workout name within the day
+            const treinosNoDia = {};
+            items.forEach(item => {
+                const treinoNome = item['Treino'] || 'Treino';
+                if (!treinosNoDia[treinoNome]) treinosNoDia[treinoNome] = [];
+                treinosNoDia[treinoNome].push(item);
+            });
+
+            Object.keys(treinosNoDia).forEach((treinoNome, idx) => {
+                const treinoItems = treinosNoDia[treinoNome];
+                let exHtml = '';
+                
+                treinoItems.forEach(item => {
+                    const rpeRaw = item['RPE'] || '5';
+                    const rpeNum = parseInt(rpeRaw) || 5;
+                    const rpeText = rpeRaw.includes('-') ? rpeRaw.split('-')[1].trim() : '';
+                    const pseEmoji = rpeEmojis[rpeNum-1] || '';
+                    
+                    const cargaReps = item['Carga/Reps'] || '-';
+                    const notaItem  = item['Notas'] || '';
+                    const notaEditId = `hist-nota-edit-${date}-${item['Exercício'] || ''}-${rpeNum}`.replace(/[\s\/]/g,'_');
+                    const dataHoraItem = item['Data/Hora'] || '';
+                    const exercicioItem = item['Exercício'] || '';
+                    
+                    const setsArr = cargaReps.split('|').map(s => s.trim()).filter(s => s);
+                    let setsHtml = '';
+                    setsArr.forEach(s => {
+                        let shortSet = s.replace('Série ', 'S').replace(', ', ': ');
+                        setsHtml += `<span style="font-size:0.7rem; background:rgba(16,185,129,0.1); color:var(--success); padding:2px 6px; border-radius:4px; border:1px solid var(--success); font-weight:700; white-space:nowrap;"><i class="fa-solid fa-check" style="font-size:0.6rem; margin-right:3px;"></i>${shortSet}</span>`;
+                    });
+
+                    exHtml += `
+                    <div style="padding:8px 0; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
+                        <div style="display:flex; align-items:center; font-size:0.85rem; line-height:1.2;">
+                            <span style="font-weight:700; color:var(--text);">${item['Exercício'] || '-'}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                            <div style="display:flex; flex-wrap:wrap; gap:4px; flex:1;">${setsHtml}</div>
+                            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:0.6rem; color:var(--text-muted); font-weight:700; background:var(--bg); padding:4px 8px; border-radius:6px; min-width:60px; border:1px solid var(--border); text-transform:uppercase;">
+                                <span style="font-size:0.9rem; line-height:1; margin-bottom:2px;">${pseEmoji}</span>
+                                <span>${rpeText}</span>
+                            </div>
+                        </div>
+                        ${notaItem
+                            ? `<div style="display:flex; align-items:flex-start; gap:6px; background:rgba(0,168,232,0.05); border-left:2px solid var(--accent); border-radius:0 6px 6px 0; padding:5px 8px;">
+                                <i class="fa-regular fa-comment-dots" style="font-size:0.7rem; color:var(--accent); margin-top:2px;"></i>
+                                <span id="${notaEditId}-txt" style="font-size:0.78rem; color:var(--text-muted); font-style:italic; flex:1;">${notaItem}</span>
+                                <button onclick="toggleHistNota('${notaEditId}')" title="Editar observação" style="background:none; border:none; padding:2px 4px; cursor:pointer; color:var(--accent); opacity:0.7; line-height:1;">
+                                    <i class="fa-solid fa-pen" style="font-size:0.65rem;"></i>
+                                </button>
+                                <button onclick="deleteHistNota('${notaEditId}', '${currentData ? currentData.name : ''}', \`${exercicioItem}\`, \`${dataHoraItem}\`)" title="Excluir observação" style="background:none; border:none; padding:2px 4px; cursor:pointer; color:#ef4444; opacity:0.7; line-height:1;">
+                                    <i class="fa-solid fa-trash" style="font-size:0.65rem;"></i>
+                                </button>
+                               </div>
+                               <div id="${notaEditId}-edit" style="display:none; margin-top:2px;">
+                                 <textarea id="${notaEditId}-ta" style="width:100%; padding:8px 10px; background:var(--bg); border:1px solid rgba(0,168,232,0.25); border-radius:8px; color:var(--text); font-size:0.8rem; resize:none; height:60px; outline:none; font-family:inherit; box-sizing:border-box;">${notaItem}</textarea>
+                                 <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:5px;">
+                                   <button onclick="toggleHistNota('${notaEditId}')" style="background:none; border:1px solid var(--border); padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:700; color:var(--text-muted); cursor:pointer;">Cancelar</button>
+                                   <button onclick="saveHistNota('${notaEditId}', '${currentData ? currentData.name : ''}', \`${exercicioItem}\`, \`${dataHoraItem}\`)" style="background:var(--accent); border:none; padding:4px 12px; border-radius:6px; font-size:0.72rem; font-weight:700; color:white; cursor:pointer;"><i class="fa-solid fa-check" style="margin-right:4px;"></i>Salvar</button>
+                                 </div>
+                               </div>`
+                            : `<div id="${notaEditId}-edit" style="display:none; margin-top:2px;">
+                                 <textarea id="${notaEditId}-ta" style="width:100%; padding:8px 10px; background:var(--bg); border:1px solid rgba(0,168,232,0.25); border-radius:8px; color:var(--text); font-size:0.8rem; resize:none; height:60px; outline:none; font-family:inherit; box-sizing:border-box;" placeholder="Adicionar observação..."></textarea>
+                                 <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:5px;">
+                                   <button onclick="toggleHistNota('${notaEditId}')" style="background:none; border:1px solid var(--border); padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:700; color:var(--text-muted); cursor:pointer;">Cancelar</button>
+                                   <button onclick="saveHistNota('${notaEditId}', '${currentData ? currentData.name : ''}', \`${exercicioItem}\`, \`${dataHoraItem}\`)" style="background:var(--accent); border:none; padding:4px 12px; border-radius:6px; font-size:0.72rem; font-weight:700; color:white; cursor:pointer;"><i class="fa-solid fa-check" style="margin-right:4px;"></i>Salvar</button>
+                                 </div>
+                               </div>
+                               <button onclick="toggleHistNota('${notaEditId}')" style="background:none; border:none; padding:0; cursor:pointer; color:var(--accent); font-size:0.7rem; font-weight:700; opacity:0.6; display:flex; align-items:center; gap:4px;">
+                                 <i class="fa-solid fa-plus" style="font-size:0.6rem;"></i> Adicionar observação
+                               </button>`
+                        }
+                    </div>`;
+                });
+
+                // The ID is used by the calendar to scroll to this card.
+                // If there are multiple workouts on the same day, we just use the date for the first one.
+                const cardId = idx === 0 ? `id="hist-card-${date}"` : '';
+
+                html += `
+                <div ${cardId} class="history-card" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:10px; scroll-margin-top: 20px;">
+                    <div class="hc-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.fa-chevron-down').style.transform = this.nextElementSibling.classList.contains('collapsed') ? 'rotate(-90deg)' : 'rotate(0deg)';" style="padding:15px; background:rgba(0,168,232,0.05); display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                        <div>
+                            <div style="font-weight:800; color:var(--primary); font-size:0.95rem;">${treinoNome}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;"><i class="fa-regular fa-calendar" style="color:var(--accent);"></i> ${date}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down" style="color:var(--text-muted); font-size:0.8rem; transition:0.3s; transform:rotate(-90deg);"></i>
+                    </div>
+                    <div class="hc-body collapsed" style="padding:0 15px; transition: max-height 0.3s ease-in-out, padding 0.3s; max-height: 2000px; overflow: hidden;">
+                        ${exHtml}
+                        <div style="height:10px;"></div>
+                    </div>
+                </div>`;
+            });
+        });
+        html += '</div>'; // close history-feed
+
+        list.innerHTML = html;
+        
+        if(!document.getElementById('history-css')) {
+            const style = document.createElement('style');
+            style.id = 'history-css';
+            style.innerHTML = `
+            .hc-body.collapsed { max-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+            .calendar-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+            .cal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--primary); margin-bottom: 15px; text-transform: uppercase; font-size: 1.1rem; }
+            .cal-nav-btn { background: none; border: none; font-size: 1.2rem; color: var(--primary); cursor: pointer; padding: 5px 10px; border-radius: 8px; transition: 0.2s; }
+            .cal-nav-btn:hover { background: var(--bg); }
+            .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+            .cal-day-name { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
+            .cal-day { height: 36px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; border-radius: 8px; color: var(--text); cursor: pointer; transition: 0.2s; }
+            .cal-day.empty { cursor: default; }
+            .cal-day:not(.empty):hover { background: var(--bg); }
+            .cal-day.today { border: 2px solid var(--accent); color: var(--accent); }
+            .cal-day.trained { background: var(--success); color: white; border: none; box-shadow: 0 2px 5px rgba(16,185,129,0.3); }
+            .cal-day.trained.today { border: 2px solid #064e3b; }
+            `;
+            document.head.appendChild(style);
+        }
+    }
+
+    function buildCalendarHTML(historyData) {
+        const today = new Date();
+        const month = currentCalMonth;
+        const year = currentCalYear;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+        const trainedDays = new Set();
+        historyData.forEach(row => {
+            let dStr = row['Data/Hora'];
+            if(dStr) {
+                try {
+                    if (typeof dStr === 'string' && dStr.includes('T') && dStr.includes('Z')) {
+                        const d = new Date(dStr);
+                        if (!isNaN(d.getTime())) {
+                            if(d.getMonth() === month && d.getFullYear() === year) {
+                                trainedDays.add(d.getDate());
+                            }
+                        }
+                    } else if (dStr instanceof Date || (typeof dStr === 'string' && !isNaN(Date.parse(dStr)) && !dStr.includes('/'))) {
+                        const d = new Date(dStr);
+                        if (!isNaN(d.getTime())) {
+                            if(d.getMonth() === month && d.getFullYear() === year) {
+                                trainedDays.add(d.getDate());
+                            }
+                        }
+                    } else {
+                        // Fallback for non-standard formats like DD/MM/YYYY
+                        const parts = dStr.split(' ')[0].split('/');
+                        if(parts.length === 3) {
+                            if(parseInt(parts[1]) - 1 === month && parseInt(parts[2]) === year) {
+                                trainedDays.add(parseInt(parts[0]));
+                            }
+                        }
+                    }
+                } catch (e) {
+                    // Ignore parsing errors
+                }
+            }
+        });
+
+        let html = `<div class="calendar-container">
+            <div class="cal-header">
+                <button class="cal-nav-btn" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <span>${monthNames[month]} ${year}</span>
+                <button class="cal-nav-btn" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="cal-grid">
+                <div class="cal-day-name">Dom</div><div class="cal-day-name">Seg</div><div class="cal-day-name">Ter</div>
+                <div class="cal-day-name">Qua</div><div class="cal-day-name">Qui</div><div class="cal-day-name">Sex</div><div class="cal-day-name">Sáb</div>`;
+
+        for(let i=0; i<firstDay; i++) {
+            html += `<div class="cal-day empty"></div>`;
+        }
+
+        for(let i=1; i<=daysInMonth; i++) {
+            const isTrained = trainedDays.has(i);
+            const isToday = (i === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+            let classes = "cal-day";
+            if(isTrained) classes += " trained";
+            if(isToday) classes += " today";
+            
+            const dayStr = String(i).padStart(2, '0');
+            const monthStr = String(month + 1).padStart(2, '0');
+            const dateId = `${dayStr}/${monthStr}/${year}`;
+
+            html += `<div class="${classes}" onclick="scrollToDate('${dateId}')">${i}</div>`;
+        }
+
+        html += `</div></div>`;
+        return html;
+    }
+
+    window.changeMonth = function(dir) {
+        currentCalMonth += dir;
+        if(currentCalMonth < 0) {
+            currentCalMonth = 11;
+            currentCalYear--;
+        } else if(currentCalMonth > 11) {
+            currentCalMonth = 0;
+            currentCalYear++;
+        }
+        renderHistoryUI();
+    };
+
+    window.scrollToDate = function(dateStr) {
+        // Esconde todos os cards; mostra apenas o do dia clicado
+        document.querySelectorAll('.history-card').forEach(c => { c.style.display = 'none'; });
+
+        const el = document.getElementById('hist-card-' + dateStr);
+        if (el) {
+            el.style.display = 'block';
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            el.style.transition = 'box-shadow 0.3s';
+            el.style.boxShadow = '0 0 0 3px var(--accent)';
+            setTimeout(() => el.style.boxShadow = 'none', 1500);
+            // Abre o acordeao automaticamente
+            const body = el.querySelector('.hc-body');
+            const icon = el.querySelector('.fa-chevron-down');
+            if (body && body.classList.contains('collapsed')) {
+                body.classList.remove('collapsed');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        } else {
+            const feed = document.querySelector('.history-feed');
+            if (feed) {
+                const aviso = document.createElement('div');
+                aviso.style.cssText = 'text-align:center;padding:20px;color:var(--text-muted);font-size:0.85rem;';
+                aviso.textContent = 'Nenhum treino registrado neste dia.';
+                feed.appendChild(aviso);
+                setTimeout(() => aviso.remove(), 2000);
+            }
+        }
+    }
+
+    // --- TIMER ---
+    function playBeep() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, ctx.currentTime);
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.5);
+        } catch(e) { console.log("Audio not supported"); }
+    }
+
+    function openTimer(seconds, forced = false, nextExerciseText = "") {
+        haptic('medium');
+        timeLeft = seconds;
+        let initialTime = seconds;
+        document.getElementById('timer-overlay').style.display = 'flex';
+        
+        const forcedMsg = document.getElementById('timer-forced-msg');
+        
+        let speechText = "Hora de descanso. " + nextExerciseText;
+        
+        if(forced) {
+            forcedMsg.style.display = 'block';
+            speak(speechText);
+        } else {
+            forcedMsg.style.display = 'none';
+            speak(speechText);
+        }
+        
+        updateTimerDisplay();
+        if(timerInterval) clearInterval(timerInterval);
+        
+        let halfwayAnnounced = false;
+        let prepareAnnounced = false;
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            
+            if (initialTime > 10 && timeLeft === Math.floor(initialTime / 2) && !halfwayAnnounced) {
+                speak("Metade do tempo.");
+                halfwayAnnounced = true;
+            }
+            
+            if (timeLeft === 5 && !prepareAnnounced) {
+                speak("Prepare-se.");
+                prepareAnnounced = true;
+            } else if (timeLeft === 3) {
+                speak("Três.");
+            } else if (timeLeft === 2) {
+                speak("Dois.");
+            } else if (timeLeft === 1) {
+                speak("Um.");
+            }
+            
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                speak("Vamos lá!");
+                haptic('heavy');
+                playBeep();
+                closeTimer();
+            }
+        }, 1000);
+    }
+
+    function addTime(s) { timeLeft += s; updateTimerDisplay(); }
+    
+    function updateTimerDisplay() {
+        const m = Math.floor(timeLeft / 60);
+        const s = timeLeft % 60;
+        document.getElementById('t-disp').innerText = `${m}:${s<10?'0'+s:s}`;
+    }
+
+    function closeTimer() {
+        document.getElementById('timer-overlay').style.display = 'none';
+        clearInterval(timerInterval);
+    }
+
+    // --- NAV ---
+    function go(n) {
+        document.querySelectorAll('.tab-pane').forEach(el=>el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+        document.getElementById(`tab-${n}`).classList.add('active');
+        document.querySelectorAll('.nav-btn')[n-1].classList.add('active');
+        
+        // Do NOT auto-expand header when switching tabs
+        const headerEl = document.querySelector('.header');
+        if (headerEl) {
+            const activeTab = document.getElementById(`tab-${n}`);
+            if (window.resetHeaderScroll) window.resetHeaderScroll(activeTab ? activeTab.scrollTop : 0);
+        }
+        
+        if(n === 3) renderHistory();
+        if(n === 4) refreshPlanBar();
+        if(n === 5) initFeedbackTab();
+    }
+
+    // Reaplica a barra quando a aba Plano fica visível
+    function refreshPlanBar() {
+        if (!currentData) return;
+        const miniBar = document.getElementById('plan-progress-mini');
+        if (!miniBar) return;
+
+        const startStr = currentData.startDate;
+        const endStr = currentData.expiryDate;
+        if (!startStr || !endStr) return;
+
+        const [sy, sm, sd] = startStr.split('-');
+        const [ey, em, ed] = endStr.split('-');
+        const start = new Date(sy, sm-1, sd);
+        const end   = new Date(ey, em-1, ed);
+        const today = new Date();
+        start.setHours(0,0,0,0); end.setHours(0,0,0,0); today.setHours(0,0,0,0);
+
+        const totalDays  = (end - start)  / 86400000;
+        const daysPassed = (today - start) / 86400000;
+        const daysLeft   = Math.ceil((end - today) / 86400000);
+
+        let percent = (daysPassed / totalDays) * 100;
+        if (percent < 0)   percent = 0;
+        if (percent > 100) percent = 100;
+
+        // Mínimo de 4% para a barra sempre ser visível
+        const displayPercent = Math.max(percent, 4);
+
+        let barColor;
+        if (daysLeft <= 0)      barColor = '#ef4444';
+        else if (daysLeft <= 5) barColor = '#f59e0b';
+        else if (percent >= 75) barColor = '#f97316';
+        else                    barColor = '#10b981';
+
+        miniBar.style.cssText = 'height:100%; border-radius:3px; width:' + displayPercent + '%; background:' + barColor + ';';
+    }
+
+    // --- FEEDBACK SYSTEM ---
+    let feedbackPhotoBase64 = "";
+
+    function initFeedbackTab() {
+        if (currentData && currentData.name) {
+            document.getElementById('fb-preview-name').innerText = currentData.name;
+        }
+        // Load saved photo if exists
+        const savedPhoto = testStorage.getItem('benai_student_photo');
+        if (savedPhoto) {
+            feedbackPhotoBase64 = savedPhoto;
+            document.getElementById('fb-preview-img').src = savedPhoto;
+            document.getElementById('fb-preview-img').style.display = 'block';
+            document.getElementById('fb-preview-img-icon').style.display = 'none';
+        }
+    }
+
+    function setFeedbackRating(stars) {
+        haptic('light');
+        document.getElementById('fb-rating').value = stars;
+        const starEls = document.getElementById('fb-stars').children;
+        const previewStarEls = document.getElementById('fb-preview-stars').children;
+        
+        for(let i=0; i<5; i++) {
+            if(i < stars) {
+                starEls[i].style.color = '#f59e0b';
+                previewStarEls[i].className = 'fa-solid fa-star';
+            } else {
+                starEls[i].style.color = 'var(--border)';
+                previewStarEls[i].className = 'fa-regular fa-star';
+            }
+        }
+    }
+
+    function updateFeedbackPreview() {
+        const text = document.getElementById('fb-text').value;
+        const previewText = document.getElementById('fb-preview-text');
+        if (text.trim() === '') {
+            previewText.innerText = '"Seu depoimento aparecerá aqui..."';
+            previewText.style.opacity = '0.5';
+        } else {
+            previewText.innerText = `"${text}"`;
+            previewText.style.opacity = '1';
+        }
+    }
+
+    function previewFeedbackPhoto(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                feedbackPhotoBase64 = e.target.result;
+                testStorage.setItem('benai_student_photo', feedbackPhotoBase64); // Save locally
+                document.getElementById('fb-preview-img').src = feedbackPhotoBase64;
+                document.getElementById('fb-preview-img').style.display = 'block';
+                document.getElementById('fb-preview-img-icon').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function sendFeedback() {
+        const rating = document.getElementById('fb-rating').value;
+        const text = document.getElementById('fb-text').value;
+        const btn = document.getElementById('btn-send-feedback');
+
+        if (rating == 0) {
+            alert('Por favor, selecione uma nota em estrelas.');
+            return;
+        }
+        if (text.trim() === '') {
+            alert('Por favor, escreva seu depoimento.');
+            return;
+        }
+
+        haptic('medium');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> GERANDO CARD...';
+
+        try {
+            // 1. Generate Image from Card Preview
+            const cardEl = document.getElementById('fb-card-preview');
+            const canvas = await html2canvas(cardEl, {
+                scale: 2, // High resolution
+                backgroundColor: null,
+                useCORS: true
+            });
+            const base64Image = canvas.toDataURL('image/png');
+
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> ENVIANDO...';
+
+            // 2. Send to Google Apps Script
+            const payload = {
+                tipo: "feedback",
+                chave: "FICTICIO_SEM_CREDENCIAL",
+                nomeAluno: currentData ? currentData.name : "Aluno Desconhecido",
+                nota: rating,
+                texto: text,
+                imagemBase64: base64Image
+            };
+
+            const url = "https://teste.invalid/mock";
+            
+            const req = await testFetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await req.json();
+            if (!result.ok) throw new Error(result.message || 'Erro no servidor');
+            haptic('success');
+
+            // Tela de agradecimento substitui o conteúdo da aba
+            const tab5 = document.getElementById('tab-5');
+            if (tab5) {
+                tab5.innerHTML = `
+                <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:60px 30px; gap:16px;">
+                    <div style="width:72px; height:72px; border-radius:50%; background:#dcfce7; display:flex; align-items:center; justify-content:center; font-size:2rem; color:#16a34a; margin-bottom:8px;">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div style="font-family:var(--font-num); font-size:1.5rem; font-weight:900; color:var(--primary);">Obrigado!</div>
+                    <div style="color:var(--text-muted); font-size:0.9rem; line-height:1.6; max-width:280px;">Seu depoimento foi recebido com sucesso. Ele é muito importante para que mais pessoas conheçam esse trabalho.</div>
+                </div>`;
+            }
+
+        } catch (e) {
+            console.error(e);
+            alert('Erro ao enviar depoimento. Tente novamente.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> ENVIAR DEPOIMENTO';
+        }
+    }
+
+    function toggleAllBlocks(expand) {
+        haptic('medium');
+        currentData.blocks.forEach((blk, bIdx) => {
+            blk.collapsed = !expand;
+            const container = document.getElementById(`blk-container-${bIdx}`);
+            if(container) {
+                if(blk.collapsed !== false) container.classList.add('is-closed');
+                else container.classList.remove('is-closed');
+            }
+            
+            if (blk.stages) {
+                Object.keys(blk.stages).forEach(stageId => {
+                    const stage = blk.stages[stageId];
+                    stage.collapsed = !expand;
+                    const content = document.getElementById(`stage-content-${bIdx}-${stageId}`);
+                    const icon = document.getElementById(`stage-icon-${bIdx}-${stageId}`);
+                    if(content && icon) {
+                        if(stage.collapsed !== false) {
+                            content.style.display = 'none';
+                            icon.style.transform = 'rotate(-90deg)';
+                        } else {
+                            content.style.display = 'block';
+                            icon.style.transform = 'rotate(0deg)';
+                        }
+                    }
+                });
+            }
+        });
+    }
+    
+    function toggleBlock(bIdx) {
+        haptic('light');
+        const blk = currentData.blocks[bIdx];
+        if (blk.collapsed === undefined) {
+            blk.collapsed = false;
+        } else {
+            blk.collapsed = !blk.collapsed;
+        }
+        
+        const container = document.getElementById(`blk-container-${bIdx}`);
+        if(container) {
+            if(blk.collapsed !== false) container.classList.add('is-closed');
+            else container.classList.remove('is-closed');
+        }
+    }
+    
+    function toggleStage(bIdx, stageId) {
+        haptic('light');
+        const stage = currentData.blocks[bIdx].stages[stageId];
+        if (stage.collapsed === undefined) {
+            stage.collapsed = false;
+        } else {
+            stage.collapsed = !stage.collapsed;
+        }
+        
+        const content = document.getElementById(`stage-content-${bIdx}-${stageId}`);
+        const icon = document.getElementById(`stage-icon-${bIdx}-${stageId}`);
+        
+        if(content && icon) {
+            if(stage.collapsed !== false) {
+                content.style.display = 'none';
+                icon.style.transform = 'rotate(-90deg)';
+            } else {
+                content.style.display = 'block';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    }
+
+    function initTheme() {
+        if(testStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    function toggleTheme() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        testStorage.setItem('theme', isDark ? 'light' : 'dark');
+    }
+
+    function updateHeaderHeight() {
+        const headerEl = document.querySelector('.header');
+        if (headerEl) {
+            document.documentElement.style.setProperty('--header-height', headerEl.offsetHeight + 'px');
+        }
+    }
+
+    function initHeaderScroll() {
+        let lastScrollY = 0;
+        let headerHidden = false;
+        const headerEl = document.querySelector('.header');
+
+        window.resetHeaderScroll = (currentScrollTop = 0) => {
+            // We no longer auto-expand the header on tab switch or scroll reset
+            lastScrollY = currentScrollTop;
+        };
+
+        window.collapseHeader = (e) => {
+            if (e) e.stopPropagation();
+            if (!headerHidden) {
+                headerEl.classList.add('minimized');
+                headerHidden = true;
+            }
+        };
+
+        headerEl.addEventListener('click', () => {
+            if (headerHidden) {
+                headerEl.classList.remove('minimized');
+                headerHidden = false;
+            }
+        });
+
+        document.querySelectorAll('.content').forEach(contentEl => {
+            contentEl.addEventListener('scroll', (e) => {
+                const currentScrollY = e.target.scrollTop;
+                
+                if (currentScrollY > lastScrollY && currentScrollY > 80) {
+                    if (!headerHidden) {
+                        headerEl.classList.add('minimized');
+                        headerHidden = true;
+                    }
+                }
+                // Removed auto-expand on scroll up
+                lastScrollY = currentScrollY;
+            }, { passive: true });
+        });
+    }
+
+    // Initialize header logic
+    window.addEventListener('resize', updateHeaderHeight);
+    setTimeout(() => {
+        updateHeaderHeight();
+        initHeaderScroll();
+    }, 100);
+
+    let currentNotifHash = "";
+
+    // Notifications Logic
+    async function fetchNotifications() {
+        if (!currentData || !currentData.email) return;
+        
+        try {
+            const url = "https://teste.invalid/mock";
+            const res = await testFetch(`${url}?tipo=notificacoes&email=${encodeURIComponent(currentData.email)}&t=${Date.now()}`);
+            const data = await res.json();
+            
+            if (data && data.length > 0) {
+                const today = new Date().toISOString().split('T')[0];
+                const notifHash = btoa(encodeURIComponent(JSON.stringify(data)));
+                const storedHash = testStorage.getItem('last_notif_hash');
+                const storedDate = testStorage.getItem('last_notif_date');
+                
+                if (storedDate === today && storedHash === notifHash) {
+                    return; // Already shown today
+                }
+                
+                currentNotifHash = notifHash;
+                showNotificationModal(data);
+            }
+        } catch (e) {
+            console.error("Erro ao buscar notificações:", e);
+        }
+    }
+
+    function showNotificationModal(notices) {
+        const modal = document.getElementById('notification-modal');
+        const content = document.getElementById('notification-content');
+        
+        if (!modal || !content) return;
+        
+        let html = '';
+        notices.forEach(notice => {
+            const isGlobal = notice.tipo === 'global';
+            const icon = isGlobal ? 'fa-bullhorn' : 'fa-envelope';
+            const color = isGlobal ? 'var(--accent)' : 'var(--success)';
+            const title = isGlobal ? 'Aviso Geral' : 'Mensagem do Treinador';
+            
+            html += `
+                <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; text-align: left;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: ${color}20; color: ${color}; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid ${icon}"></i>
+                        </div>
+                        <h4 style="margin: 0; font-family: var(--font-num); color: var(--text); font-size: 1.1rem;">${title}</h4>
+                    </div>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;">${notice.mensagem}</p>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px; text-align: right;">
+                        ${new Date(notice.data).toLocaleDateString('pt-BR')}
+                    </div>
+                </div>
+            `;
+        });
+        
+        content.innerHTML = html;
+        modal.style.display = 'flex';
+    }
+
+    function closeNotificationModal() {
+        document.getElementById('notification-modal').style.display = 'none';
+        if (currentNotifHash) {
+            const today = new Date().toISOString().split('T')[0];
+            testStorage.setItem('last_notif_hash', currentNotifHash);
+            testStorage.setItem('last_notif_date', today);
+        }
+    }
+
+    // Chama a busca de notificações após renderizar os dados
+    const originalRender = render;
+    render = function(data) {
+        originalRender(data);
+        setTimeout(fetchNotifications, 1500); // Busca após 1.5s
+    };
+</script>
+
+<!-- Notification Modal -->
+<div id="notification-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);">
+    <div style="background: var(--bg); width: 100%; max-width: 400px; border-radius: 20px; padding: 25px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); max-height: 80vh; display: flex; flex-direction: column;">
+        <h3 style="font-family: var(--font-num); font-size: 1.5rem; color: var(--text); margin-bottom: 5px;">Novas Mensagens</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Você tem recados importantes do seu treinador.</p>
+        
+        <div id="notification-content" style="flex: 1; overflow-y: auto; margin-bottom: 20px; padding-right: 5px;">
+            <!-- Notificações injetadas aqui -->
+        </div>
+        
+        <button onclick="closeNotificationModal()" style="background: var(--primary); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; width: 100%; transition: 0.2s;">
+            Entendi, fechar
+        </button>
+    </div>
+</div>
+
+</body>
+</html>
