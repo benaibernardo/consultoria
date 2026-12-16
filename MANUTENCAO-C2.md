@@ -1,0 +1,10 @@
+# C.2 — observações e pagamentos (CL-03)
+
+Complementa MANUTENCAO-C1-HANDOFF.md. C.1 visual aprovada pelo Benai; pedido adicional: título "Observações sobre o exercício", ícone de comentário e destaque leve de cor. Sem novo redesenho.
+
+- Fonte: Code.gs no commit 51a02c1be5fedd6c38b4bc8caefe188b31986b12, blob 5d5257b0ff9d77d5875336be76efc3464997506c.
+- Prévia: previa-c2-pix-cartao.html, cc7351f180ec455c5f3b4f9b0d22cb40ceba2792. Dados fictícios, sem conexões, sem link real; botão cartão apenas demonstração.
+- PIX continua primeiro e preserva fluxo de aviso e conferência. Cartão em seção secundária, sem frase de preferência. Oferta Asaas limitada ao mensal, não aparece para assinantes já identificados como cartão nem enquanto houver aviso PIX pendente. Não alteradas condições avulso/trimestral.
+- Configuração futura: RENEWAL_ENABLED=yes e RENEWAL_CARD_CHECKOUT_ENABLED=yes, RENEWAL_MENSAL_ASAAS_URL contendo link mensal confirmado pelo responsável, HTTPS, domínio asaas.com ou www.asaas.com e caminho /c/<identificador>. Não configurar produção durante ensaio. OPERATION_REHEARSAL_ mantém oferta fictícia, sem URL. Validar destino, condições, preço e recorrência antes de ativar. A interface não processa cartão, não recebe dados bancários e não confirma pagamento Asaas automaticamente.
+- 14/14 testes de elegibilidade/URL no servidor, 10/10 verificações de interface simulada, sintaxe OK, prévia com lógica idêntica ao candidato salvo mock/armazenamento. Regressão integral, navegador real e GAS de ensaio ainda pendentes. Verificar caminhos de pagamento (mensal, avulso, trimestral, expirado, cartão ativo, aviso pendente, ausência de PIX e URL inválida), modo escuro e funcionamento em celular.
+- Main e manifesto preservados. Sem alteração em implantação, planilha real, propriedades ou cobrança. CL-05 desempenho e CL-06 limpeza continuam pendentes; aplicar roteiro no handoff anterior. Não remover arquivos automaticamente. Após aprovação visual C.2, consolidar handoff Codex, medir e otimizar, testar integração e regressões, apresentar pacote para aprovação final antes de publicar.
