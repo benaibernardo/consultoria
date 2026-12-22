@@ -8,7 +8,7 @@ const kv=new Map(),elements=new Map(),radio=[{value:'compact'},{value:'comfortab
 function elem(id){if(!elements.has(id))elements.set(id,{style:{},value:'',textContent:'',children:[],append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]}});return elements.get(id);}
 let notices=[{data:'2026-12-20',tipo:'global',mensagem:'Aviso A'}];
 const env={currentData:{noticeScope:'a'},studentLoadVersion:1,currentNotifHash:'',studentStore:{scope:'workout-a',getItem:k=>kv.get('legacy:'+k)||null,removeItem:k=>kv.delete('legacy:'+k)},
-localStorage:{getItem:k=>kv.get(k)??null,setItem:(k,v)=>kv.set(k,v)},document:{documentElement:{style:{},dataset:{}},getElementById:elem,querySelectorAll:()=>radio,createElement:()=>({style:{}})},updateHeaderHeight(){},studentRpc:async()=>({body:notices})};
+localStorage:{getItem:k=>kv.get(k)??null,setItem:(k,v)=>kv.set(k,v)},document:{documentElement:{style:{},dataset:{}},getElementById:elem,querySelectorAll:()=>radio,createElement:()=>({style:{}})},updateHeaderHeight(){},closeStudentTutorial(){},scheduleStudentTutorial(){},studentRpc:async()=>({body:notices})};
 const context=vm.createContext(env);vm.runInContext(source+logic,context);
 (async()=>{
  await env.fetchNotifications();assert.equal(elem('notification-content').children[1].textContent,'Aviso A');
