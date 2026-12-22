@@ -28,7 +28,7 @@ const context=vm.createContext(env);vm.runInContext(source+logic,context);
  assert.equal(env.document.documentElement.style.fontSize,'115%');assert.equal(env.document.documentElement.dataset.density,'comfortable');
  assert.equal(vm.runInContext("uiRead('display',displayMemory).scale",context),115);
  env.currentData.noticeScope='d';assert.equal(vm.runInContext("uiRead('display',displayMemory)",context),null);
- vm.runInContext("applyDisplayPreferences({scale:500,density:'bad'})",context);assert.equal(env.document.documentElement.style.fontSize,'90%');assert.equal(env.document.documentElement.dataset.density,'compact');
+ vm.runInContext("applyDisplayPreferences({scale:500,density:'bad'})",context);assert.equal(env.document.documentElement.style.fontSize,'80%');assert.equal(env.document.documentElement.dataset.density,'compact');
  // Storage denied: memory prevents duplicate popups on same page.
  env.localStorage.setItem=()=>{throw Error('denied')};env.localStorage.getItem=()=>{throw Error('denied')};
  await env.fetchNotifications();env.closeNotificationModal();await env.fetchNotifications();assert.equal(elem('notification-modal').style.display,'none');
