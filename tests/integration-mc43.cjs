@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const s=fs.readFileSync(process.argv[2]||'Code.gs','utf8');
+const h=JSON.parse(s.match(/function getStudentPage_\(\)\{return ("(?:[^"\\]|\\[\s\S])*");\}/)[1]);
+new Function(s);for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
+const fn=(start,end,src=h)=>{const a=src.indexOf(start),b=src.indexOf(end,a);assert(a>=0&&b>a);return src.slice(a,b)};
+const env=vm.createContext({URL,accessHash_:()=>('a'.repeat(64)),historyReference_:()=>new Map(),rows_:()=>[],WORKOUT_STAGES_:['mobilidade','ativacao','forca','desaceleracao'],workoutSequence:()=>[],guideExercises:new Map(),guideRead:()=>({}),guideExecutionSeconds:()=>0,guideSeriesAction:()=>({kind:'rest'}),guideMethodInstruction:()=>'',guideSets:()=>1,guideSeriesInput:()=>({}),guideSeriesMethodMarkup:()=>'',guideSeriesField:()=>'',guideC3Icons:{sets:'',check:''},guideTimerIcon:'',pseData:Array.from({length:10},()=>({emoji:'x'})),guideEffort:()=>'',guideActionLabel:()=>'',console});
+vm.runInContext(fn('function studentText_','function studentLoadLimit_',s)+fn('function studentWorkout_','function studentExercise_',s)+fn('function escapeStudentHtml','function finishWorkoutByIndex')+fn('function renderExercise(bIdx','function toggleDone('),env);
+const urls=['https://www.instagram.com/reel/FICTICIO/','https://www.youtube.com/watch?v=FICTICIO','https://instagram.com.evil.example/'];
+const items=urls.map((link,i)=>({name:'Exercício '+i,link,method:'Normal',sets:'3',reps:'10',_exerciseKey:'fake-'+i}));
+env.fake={id:'ficticio',name:'Teste',workout:{blocks:[{name:'Treino',items}]}};const out=vm.runInContext('studentWorkout_(fake)',env);
+assert.deepEqual(Array.from(out.blocks[0].stages.forca,x=>x.link),urls);
+env.projected=out.blocks[0].stages.forca;const render=(i)=>vm.runInContext('renderExercise(0,"forca",'+i+',projected['+i+'])',env);
+function check(mode){for(let i=0;i<2;i++){const result=render(i);assert(result.includes('href="'+urls[i]+'"'));assert(result.includes('rel="noopener noreferrer"'));assert(result.includes('class="'+mode+'"'))}assert(!render(2).includes('href="'+urls[2]+'"'))}
+check('ex-video-btn');vm.runInContext(fn('renderExercise=function(bIdx','function guideCard('),env);check('guide-video');
+const tips=vm.runInNewContext(fn('const guideTips=','function refreshPauseControl')+';guideTips');assert.equal(tips.length,8);
+assert(tips.some(x=>x[1]==='Respeite cada etapa'));assert(tips.some(x=>x[1]==='Treine com segurança'));
+const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{}});return nodes.get(id)};let now=0;
+const timer=vm.createContext({document:{getElementById:node},Date:{now:()=>now},matchMedia:()=>({matches:true}),guideTimerMode:'descanso',guideTimerPaused:null,guideTipStarted:0,guideTipOffset:0,guideTipIndex:-1,guideTipSeed:0});
+vm.runInContext(fn('const guideTips=','function refreshPauseControl'),timer);
+now=90000;vm.runInContext('updateRestTip()',timer);assert.match(node('timer-tip-title').textContent,/Respeite cada etapa/);
+now=105000;vm.runInContext('updateRestTip()',timer);assert.match(node('timer-tip-title').textContent,/Treine com segurança/);
+timer.guideTimerMode='execucao';vm.runInContext('updateRestTip()',timer);assert.equal(node('timer-tip').hidden,true);
+console.log('PASS: synthetic server projection, old and guided renderer links, unsafe domain omitted, new rest tips rotate and are hidden on execution, syntax.');
