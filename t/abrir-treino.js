@@ -6,6 +6,7 @@
 
   if (!parsed || parsed[1].length > 30) {
     status.textContent = 'Abra o link completo do treino que você recebeu do Benai.';
+    status.closest('main').classList.add('show');
     return;
   }
 
@@ -14,6 +15,7 @@
   const bytes = atob(spelling);
   if (bytes.length !== 32 || btoa(bytes) !== spelling) {
     status.textContent = 'Abra o link completo do treino que você recebeu do Benai.';
+    status.closest('main').classList.add('show');
     return;
   }
 
@@ -24,6 +26,6 @@
   const link = document.getElementById('open-workout');
   link.href = address.href;
   link.hidden = false;
-  status.textContent = 'Abrindo o treino…';
+  status.textContent = 'Se o treino não abrir automaticamente, toque abaixo.';
   window.location.replace(address.href);
 })();
