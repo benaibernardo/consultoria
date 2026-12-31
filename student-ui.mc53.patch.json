@@ -1,0 +1,92 @@
+[
+  {
+    "old": "</head>",
+    "new": "<style>\n/* MC.5.3 — PSE: orientação sem alterar a escala ou os registros. */\n.pse-help-label{display:flex;align-items:center;gap:3px;min-width:0;flex-wrap:wrap}\n.pse-help-toggle{display:inline-grid;place-items:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--primary);cursor:pointer}\n.pse-help-toggle svg{width:17px;height:17px;display:block}\n.pse-help-toggle:hover,.pse-help-toggle[aria-expanded=\"true\"]{background:var(--bg)}\n.pse-help-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n.pse-help-question{font-size:max(11px,.78rem);line-height:1.35;color:var(--text-muted);margin:3px 0 5px}\n.pse-help-panel{margin:5px 0 8px;padding:9px 10px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--text);font-size:max(12px,.84rem);line-height:1.45;text-align:left}\n.pse-help-panel[hidden]{display:none!important}\n.pse-help-panel strong{display:block;color:var(--primary);margin-bottom:4px}\n.pse-help-panel p+p{margin-top:6px}\n.pse-compare{padding:12px;display:grid;gap:10px}\n.pse-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.pse-compare-person{border:1px solid var(--border);border-radius:10px;padding:9px 4px;text-align:center;display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}\n.pse-compare-person b{font-size:.88rem}\n.pse-compare-person small{color:var(--text-muted);font-size:.76rem}\n.pse-compare-person .pse-compare-number{font-size:1.45rem;font-weight:800;color:var(--text)}\n.pse-compare-person .pse-compare-mark{font-size:1.45rem}\n.pse-compare-note{font-size:.85rem;line-height:1.45;color:var(--text)}\n</style>\n</head>",
+    "count": 1
+  },
+  {
+    "old": "<label for=\"session-effort\">Esforço do treino</label>",
+    "new": "<div class=\"pse-help-label\"><label for=\"session-effort\">Percepção de esforço</label><button type=\"button\" class=\"pse-help-toggle\" aria-label=\"O que é percepção de esforço?\" aria-expanded=\"false\" aria-controls=\"pse-help-session\" onclick=\"togglePseHelp(this)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/></svg></button></div>",
+    "count": 1
+  },
+  {
+    "old": "<input type=\"range\" class=\"pse-range\" id=\"session-effort\"",
+    "new": "<p class=\"pse-help-question\">Quanto esforço você sentiu ao longo de todo o treino?</p><div class=\"pse-help-panel\" id=\"pse-help-session\" hidden><strong>O que é percepção de esforço?</strong><p>É a sua percepção individual de quanto esforço físico foi necessário para realizar o treino. Não é uma nota para o treino nem uma avaliação do seu desempenho.</p><p>Essa percepção pode variar de um dia para outro, conforme fatores como sono, alimentação, estresse e recuperação.</p><p>Essa informação, em conjunto com outros indicadores, me ajuda a realizar ajustes no seu treinamento.</p></div>\n        <input type=\"range\" class=\"pse-range\" id=\"session-effort\"",
+    "count": 1
+  },
+  {
+    "old": "<label for=\"effort-${uid}\" class=\"guide-effort-label\">Esforço (1–10)</label>",
+    "new": "<div class=\"pse-help-label\"><label for=\"effort-${uid}\" class=\"guide-effort-label\">Percepção de esforço</label><button type=\"button\" class=\"pse-help-toggle\" aria-label=\"O que é percepção de esforço?\" aria-expanded=\"false\" aria-controls=\"pse-help-${uid}\" onclick=\"togglePseHelp(this)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/></svg></button></div>",
+    "count": 1
+  },
+  {
+    "old": "<input type=\"range\" class=\"pse-range\" id=\"effort-${uid}\"",
+    "new": "<p class=\"pse-help-question\">Quanto esforço você sentiu ao realizar este exercício?</p><div class=\"pse-help-panel\" id=\"pse-help-${uid}\" hidden><strong>O que é percepção de esforço?</strong><p>É a sua percepção individual de quanto esforço físico foi necessário para realizar o exercício. Não é uma nota para o exercício nem uma avaliação do seu desempenho.</p><p>Essa percepção pode variar de um dia para outro, conforme fatores como sono, alimentação, estresse e recuperação.</p><p>Essa informação, em conjunto com outros indicadores, me ajuda a realizar ajustes no seu treinamento.</p></div>\n    <input type=\"range\" class=\"pse-range\" id=\"effort-${uid}\"",
+    "count": 1
+  },
+  {
+    "old": "<div class=\"pse-container\">\n                    <div id=\"pse-disp-${uid}\"",
+    "new": "<div class=\"pse-container\">\n                    <div class=\"pse-help-label\"><label for=\"pse-${uid}\">Percepção de esforço</label><button type=\"button\" class=\"pse-help-toggle\" aria-label=\"O que é percepção de esforço?\" aria-expanded=\"false\" aria-controls=\"pse-help-legacy-${uid}\" onclick=\"togglePseHelp(this)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/></svg></button></div>\n                    <p class=\"pse-help-question\">Quanto esforço você sentiu ao realizar este exercício?</p><div class=\"pse-help-panel\" id=\"pse-help-legacy-${uid}\" hidden><strong>O que é percepção de esforço?</strong><p>É a sua percepção individual de quanto esforço físico foi necessário para realizar o exercício. Não é uma nota para o exercício nem uma avaliação do seu desempenho.</p><p>Essa percepção pode variar de um dia para outro, conforme fatores como sono, alimentação, estresse e recuperação.</p><p>Essa informação, em conjunto com outros indicadores, me ajuda a realizar ajustes no seu treinamento.</p></div>\n                    <div id=\"pse-disp-${uid}\"",
+    "count": 1
+  },
+  {
+    "old": "    function updatePSE(uid, val) {",
+    "new": "    function togglePseHelp(button) {\n        const panel=button.getRootNode().getElementById(button.getAttribute('aria-controls'));\n        if(!panel)return;\n        const open=panel.hidden;\n        panel.hidden=!open;\n        button.setAttribute('aria-expanded',String(open));\n    }\n\n    function updatePSE(uid, val) {",
+    "count": 1
+  },
+  {
+    "old": "<label class=\"guide-effort-label\" for=\"practice-effort\">'+(index===4?'Esforço do treino':'Esforço (1–10)')+'</label>",
+    "new": "<div class=\"pse-help-label\"><label for=\"practice-effort\" class=\"guide-effort-label\">Percepção de esforço</label><button type=\"button\" class=\"pse-help-toggle\" aria-label=\"O que é percepção de esforço?\" aria-expanded=\"false\" aria-controls=\"pse-help-practice\" onclick=\"togglePseHelp(this)\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/></svg></button></div>",
+    "count": 1
+  },
+  {
+    "old": "</output></div><input class=\"pse-range\" id=\"practice-effort\"",
+    "new": "</output></div>'+(index===4?\"<p class=\\\"pse-help-question\\\">Quanto esforço você sentiu ao longo de todo o treino?</p><div class=\\\"pse-help-panel\\\" id=\\\"pse-help-practice\\\" hidden><strong>O que é percepção de esforço?</strong><p>É a sua percepção individual de quanto esforço físico foi necessário para realizar o treino. Não é uma nota para o treino nem uma avaliação do seu desempenho.</p><p>Essa percepção pode variar de um dia para outro, conforme fatores como sono, alimentação, estresse e recuperação.</p><p>Essa informação, em conjunto com outros indicadores, me ajuda a realizar ajustes no seu treinamento.</p></div>\":\"<p class=\\\"pse-help-question\\\">Quanto esforço você sentiu ao realizar este exercício?</p><div class=\\\"pse-help-panel\\\" id=\\\"pse-help-practice\\\" hidden><strong>O que é percepção de esforço?</strong><p>É a sua percepção individual de quanto esforço físico foi necessário para realizar o exercício. Não é uma nota para o exercício nem uma avaliação do seu desempenho.</p><p>Essa percepção pode variar de um dia para outro, conforme fatores como sono, alimentação, estresse e recuperação.</p><p>Essa informação, em conjunto com outros indicadores, me ajuda a realizar ajustes no seu treinamento.</p></div>\")+'<input class=\"pse-range\" id=\"practice-effort\"",
+    "count": 1
+  },
+  {
+    "old": "['Registre seu esforço','Marque ou confirme o esforço. Escreva um feedback se quiser e toque em Próximo exercício.']",
+    "new": "['Registre seu esforço','Informe quanto esforço você sentiu, não uma nota para o exercício. Toque no ícone de informação para entender. Confirme o esforço e avance.']",
+    "count": 1
+  },
+  {
+    "old": "['Feedback do treino','Registre o esforço geral e, se desejar, escreva como foi. Toque em Enviar e finalizar para concluir a demonstração.']",
+    "new": "['Feedback do treino','Registre o esforço geral e, se desejar, escreva como foi. Toque em Enviar e finalizar para ver os exemplos de percepção de esforço.'],\n ['O esforço é individual','Duas pessoas podem realizar o mesmo exercício, com a mesma carga, e sentir esforços diferentes.'],\n ['O esforço pode variar','A mesma pessoa pode realizar o mesmo exercício, com a mesma carga, e sentir esforços diferentes em dias distintos.']",
+    "count": 1
+  },
+  {
+    "old": "if(tutorialStep===15)",
+    "new": "if(tutorialStep===17)",
+    "count": 2
+  },
+  {
+    "old": "if(s===15&&action==='tutorial-done')",
+    "new": "if(s===17&&action==='tutorial-done')",
+    "count": 1
+  },
+  {
+    "old": "(tutorialStep<=4?practiceButton('Próximo'",
+    "new": "((tutorialStep<=4||tutorialStep===15||tutorialStep===16)?practiceButton('Próximo'",
+    "count": 1
+  },
+  {
+    "old": "(s<=4&&action==='advance')",
+    "new": "((s<=4||s===15||s===16)&&action==='advance')",
+    "count": 1
+  },
+  {
+    "old": "function practiceBody(){",
+    "new": "function practicePseComparison(daily){\n const people=daily?[['Treino anterior','Dormiu bem · mais disposição',4],['Treino de hoje','Dormiu mal · menos disposição',8]]:[['Pessoa A','',4],['Pessoa B','',8]];\n return '<section class=\"guide-card pse-compare\"><div class=\"pse-compare-grid\">'+people.map(([name,context,score])=>'<div class=\"pse-compare-person\"><b>'+name+'</b><small>12 repetições · 25 kg</small>'+(context?'<small>'+context+'</small>':'')+'<span class=\"pse-compare-mark\" aria-hidden=\"true\">'+pseData[score-1].emoji+'</span><span class=\"pse-compare-number\">'+score+'/10</span><small>'+pseData[score-1].text+'</small></div>').join('')+'</div><b class=\"pse-compare-note\">'+(daily?'Mesma pessoa. Mesmo exercício. Dias diferentes.':'Mesmo exercício. Pessoas diferentes.')+'</b><p class=\"pse-compare-note\">'+(daily?'Sentir mais dificuldade em determinado dia não significa necessariamente que você regrediu. Respeite sua condição atual e registre o esforço que realmente sentiu.':'Não existe uma resposta certa ou errada. Informe o esforço que você realmente sentiu.')+'</p></section>';\n}\nfunction practiceBody(){\n if(tutorialStep===15||tutorialStep===16)return practicePseComparison(tutorialStep===16);",
+    "count": 1
+  },
+  {
+    "old": "p.done=true;if(tutorialScope===stableStudentKey('tutorial'))uiWrite('tutorial',tutorialRevision,tutorialMemory);moveStudentTutorial(1);",
+    "new": "p.done=true;moveStudentTutorial(1);",
+    "count": 1
+  },
+  {
+    "old": "(tutorialStep>=6?practiceProgress",
+    "new": "(tutorialStep>=6&&tutorialStep<=14?practiceProgress",
+    "count": 1
+  }
+]
